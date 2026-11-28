@@ -158,8 +158,7 @@
       "bin": "ЖШС (БСН)",
       "iin": "ЖК (ЖСН)",
       "taxIdBin": "БСН",
-      "taxIdIin": "ЖСН",
-      "taxIdHint": "12 сан"
+      "taxIdIin": "ЖСН"
     },
     "submit": "Ұйым құру",
     "errors": {

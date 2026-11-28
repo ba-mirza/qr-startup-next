@@ -158,8 +158,7 @@
       "bin": "Company (BIN)",
       "iin": "Sole proprietor (IIN)",
       "taxIdBin": "BIN",
-      "taxIdIin": "IIN",
-      "taxIdHint": "12 digits"
+      "taxIdIin": "IIN"
     },
     "submit": "Create organization",
     "errors": {
