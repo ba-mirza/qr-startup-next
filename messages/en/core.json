@@ -126,9 +126,7 @@
       "subtitle": "Create an account — you will add your organization and modules next.",
       "submit": "Create account",
       "hasAccount": "Already have an account?",
-      "toLogin": "Log in",
-      "checkEmailTitle": "Confirm your email",
-      "checkEmailText": "We sent an email to {email}. Follow the link in it to finish signing up."
+      "toLogin": "Log in"
     },
     "fields": {
       "email": "Email",

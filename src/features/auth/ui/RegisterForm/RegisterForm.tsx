@@ -1,8 +1,7 @@
 "use client";
 
-import { Alert, Anchor, Button, PasswordInput, Stack, Text, TextInput } from "@mantine/core";
+import { Alert, Anchor, Button, PasswordInput, Stack, TextInput } from "@mantine/core";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { MailCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -13,6 +12,7 @@ import { AuthRequestError } from "../../api/auth.api";
 import { useSignUpMutation } from "../../api/auth.queries";
 import { registerSchema, type RegisterValues } from "../../model/auth.schema";
 import AuthCard from "../AuthCard";
+import CheckEmail from "../CheckEmail";
 
 type FieldErrorKey = "emailInvalid" | "passwordShort" | "passwordMismatch";
 
@@ -42,16 +42,7 @@ const RegisterForm = () => {
     }),
   );
 
-  if (sentTo) {
-    return (
-      <AuthCard title={t("register.checkEmailTitle")}>
-        <Stack align="center" gap="md">
-          <MailCheck size={48} color="var(--mantine-color-brand-6)" />
-          <Text ta="center">{t("register.checkEmailText", { email: sentTo })}</Text>
-        </Stack>
-      </AuthCard>
-    );
-  }
+  if (sentTo) return <CheckEmail email={sentTo} onChangeEmail={() => setSentTo(null)} />;
 
   const errorKey = signUp.error instanceof AuthRequestError ? signUp.error.key : "unknown";
 
@@ -75,6 +66,7 @@ const RegisterForm = () => {
             label={t("fields.email")}
             type="email"
             autoComplete="email"
+            description={t("fields.emailHint")}
             error={fieldError(errors.email?.message)}
             {...register("email")}
           />

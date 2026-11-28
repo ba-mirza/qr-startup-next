@@ -7,6 +7,11 @@ import type { AuthErrorKey, LoginValues, RegisterValues } from "../model/auth.sc
 const ERROR_KEYS: Record<string, AuthErrorKey> = {
   invalid_credentials: "invalidCredentials",
   email_not_confirmed: "emailNotConfirmed",
+  // Встроенная почта Supabase шлёт только на адреса команды проекта, пока не подключён SMTP.
+  email_address_not_authorized: "emailNotAuthorized",
+  email_address_invalid: "emailAddressInvalid",
+  signup_disabled: "signupDisabled",
+  email_provider_disabled: "signupDisabled",
   user_already_exists: "userExists",
   email_exists: "userExists",
   weak_password: "weakPassword",
@@ -23,6 +28,8 @@ export class AuthRequestError extends Error {
 const toAuthError = (error: AuthError) =>
   new AuthRequestError(ERROR_KEYS[error.code ?? ""] ?? "unknown");
 
+const confirmRedirect = () => `${window.location.origin}/auth/callback?next=/onboarding`;
+
 export const authApi = {
   signIn: async ({ email, password }: LoginValues) => {
     const { error } = await getSupabase().auth.signInWithPassword({ email, password });
@@ -34,12 +41,22 @@ export const authApi = {
     const { data, error } = await getSupabase().auth.signUp({
       email,
       password,
-      options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=/onboarding` },
+      options: { emailRedirectTo: confirmRedirect() },
     });
     if (error) throw toAuthError(error);
     // Supabase не раскрывает занятый email: вернёт пользователя без identities.
     if (data.user && data.user.identities?.length === 0) throw new AuthRequestError("userExists");
     return { needsConfirmation: !data.session };
+  },
+
+  // Повторное письмо подтверждения: для «письмо не пришло» и входа с неподтверждённым email.
+  resendConfirmation: async (email: string) => {
+    const { error } = await getSupabase().auth.resend({
+      type: "signup",
+      email,
+      options: { emailRedirectTo: confirmRedirect() },
+    });
+    if (error) throw toAuthError(error);
   },
 
   signOut: async () => {

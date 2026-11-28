@@ -16,6 +16,9 @@ export const useSignInMutation = () => {
 
 export const useSignUpMutation = () => useMutation({ mutationFn: authApi.signUp });
 
+export const useResendConfirmationMutation = () =>
+  useMutation({ mutationFn: authApi.resendConfirmation });
+
 export const useSignOutMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
