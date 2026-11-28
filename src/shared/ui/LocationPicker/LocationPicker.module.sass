@@ -1,0 +1,19 @@
+.picker
+  position: relative
+  height: 280px
+  overflow: hidden
+  border: 1px solid var(--mantine-color-gray-3)
+  border-radius: var(--mantine-radius-md)
+
+  &__map
+    position: absolute
+    inset: 0
+
+  // Остриё метки — ровно в центре карты: это и есть выбранное место.
+  &__pin
+    position: absolute
+    left: 50%
+    top: 50%
+    transform: translate(-50%, -100%)
+    pointer-events: none
+    filter: drop-shadow(0 2px 2px color-mix(in srgb, var(--mantine-color-black) 35%, transparent))

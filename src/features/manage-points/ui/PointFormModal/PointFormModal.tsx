@@ -1,10 +1,10 @@
 "use client";
 
-import { Alert, Button, Modal, Stack, TextInput } from "@mantine/core";
+import { Alert, Button, Input, Modal, Stack, TextInput } from "@mantine/core";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { notifications } from "@mantine/notifications";
 import { useTranslations } from "next-intl";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 
 import {
   PointError,
@@ -12,6 +12,7 @@ import {
   useUpdatePointMutation,
   type Point,
 } from "@/entities/point";
+import LocationPicker from "@/shared/ui/LocationPicker";
 
 import { pointFormSchema, type PointFormValues } from "../../model/point-form.schema";
 
@@ -33,11 +34,20 @@ const PointFormModal = ({ organizationId, point, opened, onClose }: Props) => {
 
   const {
     register,
+    control,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useForm<PointFormValues>({
     resolver: zodResolver(pointFormSchema),
-    values: { name: point?.name ?? "", address: point?.address ?? "" },
+    values: {
+      name: point?.name ?? "",
+      address: point?.address ?? "",
+      location:
+        point?.latitude != null && point.longitude != null
+          ? { lat: point.latitude, lng: point.longitude }
+          : null,
+    },
   });
 
   const fieldError = (message?: string) => message && t(`errors.${message as FieldErrorKey}`);
@@ -52,8 +62,8 @@ const PointFormModal = ({ organizationId, point, opened, onClose }: Props) => {
     const input = {
       name: values.name,
       address: values.address || null,
-      latitude: point?.latitude ?? null,
-      longitude: point?.longitude ?? null,
+      latitude: values.location?.lat ?? null,
+      longitude: values.location?.lng ?? null,
     };
     const onSuccess = () => {
       notifications.show({ color: "green", message: t("saved") });
@@ -71,6 +81,7 @@ const PointFormModal = ({ organizationId, point, opened, onClose }: Props) => {
       onClose={handleClose}
       title={point ? t("form.editTitle") : t("form.createTitle")}
       centered
+      size="lg"
     >
       <form onSubmit={onSubmit} noValidate>
         <Stack gap="md">
@@ -88,6 +99,19 @@ const PointFormModal = ({ organizationId, point, opened, onClose }: Props) => {
             error={fieldError(errors.address?.message)}
             {...register("address")}
           />
+          <Input.Wrapper label={t("form.location")} description={t("form.locationHint")}>
+            <Controller
+              control={control}
+              name="location"
+              render={({ field }) => (
+                <LocationPicker
+                  value={field.value}
+                  onChange={field.onChange}
+                  onAddressPick={(address) => setValue("address", address, { shouldDirty: true })}
+                />
+              )}
+            />
+          </Input.Wrapper>
           <Button type="submit" size="md" fullWidth loading={mutation.isPending}>
             {point ? t("form.save") : t("form.create")}
           </Button>

@@ -28,7 +28,7 @@ pnpm build    # сборка + проверка типов — должна пр
 ## Стек
 
 Next.js 16 (App Router, `src/proxy.ts` вместо middleware, React Compiler), React 19,
-TypeScript strict, Supabase (Postgres, Auth, RLS), TanStack Query, Mantine 9 + Sass Modules,
+TypeScript strict, Supabase (Postgres, Auth, RLS), TanStack Query, Mantine 9 + Sass Modules, карты 2GIS (`@2gis/mapgl`),
 next-intl, react-hook-form + Zod 4, zustand, `lucide-react`, `qrcode.react`. Пакеты — **pnpm**.
 Tailwind и shadcn в проекте не используются.
 

@@ -32,6 +32,7 @@ pnpm dev                     # http://localhost:3000
 | -------------------------------------- | -------------------------------------------- |
 | `NEXT_PUBLIC_SUPABASE_URL`             | Supabase → Project Settings → API            |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase → Project Settings → API (publishable / anon) |
+| `NEXT_PUBLIC_2GIS_KEY`                 | 2GIS Platform Manager → API Keys: MapGL JS API + Geocoder API. Без него не работает выбор места на карте |
 
 Ключ `secret` / `service_role` в проект **не добавляем**: всё работает через publishable-ключ и RLS.
 
