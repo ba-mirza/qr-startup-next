@@ -32,6 +32,7 @@ pnpm dev                     # http://localhost:3000
 | -------------------------------------- | -------------------------------------------- |
 | `NEXT_PUBLIC_SUPABASE_URL`             | Supabase → Project Settings → API            |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase → Project Settings → API (publishable / anon) |
+| `NEXT_PUBLIC_2GIS_KEY`                 | 2GIS Platform Manager → API Keys: MapGL JS API + Geocoder API. Без него не работает выбор места на карте |
 
 Ключ `secret` / `service_role` в проект **не добавляем**: всё работает через publishable-ключ и RLS.
 
@@ -67,9 +68,9 @@ src/
   proxy.ts             язык, обновление сессии, защита /dashboard и /onboarding
   i18n/                роутинг, навигация, загрузка сообщений
   shared/              api/supabase, config, lib, ui (тема, общие компоненты), styles
-  entities/            organization, module, session
-  features/            auth, create-organization, connect-module
-  widgets/             SiteHeader, SiteFooter, Landing, DashboardShell, DashboardOverview, ModuleLocked
+  entities/            organization, module, session, point, qr
+  features/            auth, create-organization, connect-module, manage-points, manage-qr
+  widgets/             SiteHeader, SiteFooter, Landing, DashboardShell, DashboardOverview, ModuleLocked, PointsBoard
   modules/             модули: attendance, feedback, menu + реестр index.ts
 messages/<locale>/     тексты: core.json + <module>.json (заполняется только ru)
 supabase/migrations/   SQL-миграции
@@ -83,7 +84,7 @@ supabase/migrations/   SQL-миграции
 auth.users ─< org_members >─ organizations (tax_id + tax_id_type, slug, timezone)
                role: owner | cashier          │
                point_id (кассир)              ├─< points (is_main, is_active, координаты)
-                                              ├─< qr_codes (module, purpose, token)
+                                              ├─< qr_codes (module, purpose, label, token)
                                               └─< org_modules >─ modules (каталог)
                                                     status, active_until, trial_used
 ```
@@ -101,6 +102,7 @@ auth.users ─< org_members >─ organizations (tax_id + tax_id_type, slug, time
 - Онбординг: создание организации
 - Кабинет: боковое меню по подключённым модулям, обзор, каталог модулей, пробный период
   посещаемости, экран «Подключить» для закрытых модулей
+- Точки: создание, изменение, выключение; выпуск, печать и выключение QR-кодов модулей
 
 ## Модули
 

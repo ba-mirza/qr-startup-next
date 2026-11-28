@@ -15,6 +15,10 @@ export type ModulePageProps = { organization: ModuleOrganization; rest: string[]
 // модуль подключён. Данные модуль получает своей RPC по тому же token.
 export type ModulePublicPageProps = { token: string; purpose: string };
 
+// single — на точке один такой QR (отметка сотрудников): без подписи, с перевыпуском.
+// many — сколько угодно QR с подписями (столы в меню).
+export type QrPurposeDefinition = { purpose: string; perPoint: "single" | "many" };
+
 export type ModuleDefinition = {
   key: ModuleKey;
   // Сегменты пунктов меню в кабинете. "home" — главная модуля. Подпись пункта берётся из
@@ -22,6 +26,9 @@ export type ModuleDefinition = {
   nav: readonly string[];
   // Страница на каждый сегмент, "home" обязателен.
   pages: { home: ComponentType<ModulePageProps> } & Record<string, ComponentType<ModulePageProps>>;
+  // Виды QR модуля (qr_codes.purpose), которые владелец выпускает на экране «Точки».
+  // Подпись — из messages/<locale>/<module>.json → qr.<purpose>.
+  qrPurposes: readonly QrPurposeDefinition[];
   // Гостевая страница по QR, если модуль работает с анонимами.
   publicPage?: ComponentType<ModulePublicPageProps>;
 };

@@ -9,6 +9,7 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@2gis/mapgl": "^1.81.0",
     "@hookform/resolvers": "^5.2.2",
     "@mantine/core": "^9.8.2",
     "@mantine/hooks": "^9.8.2",

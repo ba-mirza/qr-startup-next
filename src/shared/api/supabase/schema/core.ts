@@ -107,11 +107,11 @@ export type CoreTables = {
         referencedColumns: ["id"];
       },
       {
-        foreignKeyName: "org_members_point_id_fkey";
-        columns: ["point_id"];
+        foreignKeyName: "org_members_point_same_org_fkey";
+        columns: ["point_id", "organization_id"];
         isOneToOne: false;
         referencedRelation: "points";
-        referencedColumns: ["id"];
+        referencedColumns: ["id", "organization_id"];
       },
     ];
   };
@@ -123,6 +123,7 @@ export type CoreTables = {
       module: string;
       purpose: string;
       token: string;
+      label: string | null;
       expires_at: string | null;
       is_active: boolean;
       created_at: string;
@@ -132,9 +133,10 @@ export type CoreTables = {
       point_id?: string | null;
       module: string;
       purpose: string;
+      label?: string | null;
       expires_at?: string | null;
     };
-    Update: { expires_at?: string | null; is_active?: boolean };
+    Update: { is_active?: boolean; label?: string | null };
     Relationships: [
       {
         foreignKeyName: "qr_codes_organization_id_fkey";
@@ -144,11 +146,11 @@ export type CoreTables = {
         referencedColumns: ["id"];
       },
       {
-        foreignKeyName: "qr_codes_point_id_fkey";
-        columns: ["point_id"];
+        foreignKeyName: "qr_codes_point_same_org_fkey";
+        columns: ["point_id", "organization_id"];
         isOneToOne: false;
         referencedRelation: "points";
-        referencedColumns: ["id"];
+        referencedColumns: ["id", "organization_id"];
       },
       {
         foreignKeyName: "qr_codes_module_fkey";
@@ -183,6 +185,10 @@ export type CoreTables = {
 };
 
 export type CoreFunctions = {
+  reissue_qr: {
+    Args: { p_qr_id: string };
+    Returns: CoreTables["qr_codes"]["Row"];
+  };
   resolve_qr: {
     Args: { p_token: string };
     Returns: { module: string; purpose: string };

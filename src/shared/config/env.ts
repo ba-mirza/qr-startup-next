@@ -10,4 +10,7 @@ export const env = {
     "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
   ),
+  // Ключ 2GIS (карта и поиск адреса) публичный по своей природе. Необязателен:
+  // без него выбор места на карте недоступен, остальное приложение работает.
+  twoGisKey: process.env.NEXT_PUBLIC_2GIS_KEY ?? "",
 };
