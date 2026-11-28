@@ -22,6 +22,9 @@ export type ModuleDefinition = {
   nav: readonly string[];
   // Страница на каждый сегмент, "home" обязателен.
   pages: { home: ComponentType<ModulePageProps> } & Record<string, ComponentType<ModulePageProps>>;
+  // Виды QR модуля (qr_codes.purpose), которые владелец выпускает на экране «Точки».
+  // Подпись — из messages/<locale>/<module>.json → qr.<purpose>.
+  qrPurposes: readonly string[];
   // Гостевая страница по QR, если модуль работает с анонимами.
   publicPage?: ComponentType<ModulePublicPageProps>;
 };

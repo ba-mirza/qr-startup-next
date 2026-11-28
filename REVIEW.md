@@ -197,6 +197,8 @@
 | Виджет с Sass Modules по БЭМ | `src/widgets/SiteHeader/` |
 | Экран закрытого модуля | `src/widgets/ModuleLocked/` |
 | Контракт модуля и реестр | `src/shared/lib/module-contract.ts`, `src/modules/index.ts`, `src/modules/menu/index.ts` |
+| Права на колонки (`grant insert/update (…)`), политика без `has_module` для выключения | `supabase/migrations/20261129000001_core_points_qr.sql` |
+| Экран со списком и модалками (точки и QR), подтверждение через `modals` | `src/widgets/PointsBoard/`, `src/features/manage-qr/` |
 | Публичный вход по QR | `src/app/[locale]/q/[token]/page.tsx`, `resolve_qr` в `20261127000003_core_resolve_qr.sql` |
 | Supabase-клиенты | `src/shared/api/supabase/client.ts`, `server.ts`, `proxy.ts` |
 | Proxy: язык, сессия, защита маршрутов | `src/proxy.ts` |

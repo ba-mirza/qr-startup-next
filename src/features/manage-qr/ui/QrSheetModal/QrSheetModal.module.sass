@@ -1,0 +1,44 @@
+.sheet
+  display: flex
+  flex-direction: column
+  align-items: center
+  gap: var(--mantine-spacing-xs)
+  padding: var(--mantine-spacing-lg)
+  border: 1px solid var(--mantine-color-gray-3)
+  border-radius: var(--mantine-radius-lg)
+  text-align: center
+
+  &__title
+    line-height: 1.2
+
+  &__point
+    color: var(--mantine-color-dimmed)
+
+  &__code
+    width: 100%
+    max-width: 256px
+    height: auto
+    margin-block: var(--mantine-spacing-md)
+
+  &__hint
+    font-weight: 600
+
+  &__purpose
+    color: var(--mantine-color-dimmed)
+    font-size: var(--mantine-font-size-sm)
+
+// На печати лист занимает страницу A4: крупный QR, без рамки.
+@media print
+  .sheet
+    border: none
+    gap: 16px
+
+    &__title
+      font-size: 40px
+
+    &__point,
+    &__hint
+      font-size: 22px
+
+    &__code
+      max-width: 120mm

@@ -11,3 +11,17 @@ a
 
 html
   scroll-behavior: smooth
+
+// Печать QR: на странице остаётся только лист с data-print-root (features/manage-qr).
+@media print
+  body:has([data-print-root]) *
+    visibility: hidden
+
+  [data-print-root],
+  [data-print-root] *
+    visibility: visible
+
+  [data-print-root]
+    position: fixed
+    inset: 0
+    justify-content: center

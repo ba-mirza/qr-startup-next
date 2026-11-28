@@ -38,10 +38,12 @@ Tailwind и shadcn в проекте не используются.
 
 - `src/shared` — `api/supabase` (клиенты и типы БД), `config`, `lib`, `ui` (тема, `Logo`,
   `LinkButton`, `ModuleIcon`), `styles` (Sass-переменные и миксины).
-- `src/entities/<name>` — доменные типы и запросы сущности: `organization`, `module`, `session`.
+- `src/entities/<name>` — доменные типы и запросы сущности: `organization`, `module`, `session`,
+  `point`, `qr`.
 - `src/features/<name>` — пользовательское действие: `auth`, `create-organization`,
-  `connect-module`. Внутри `api/`, `model/`, `ui/`.
-- `src/widgets/<Name>` — крупный блок экрана: `SiteHeader`, `Landing`, `DashboardShell`.
+  `connect-module`, `manage-points`, `manage-qr`. Внутри `api/`, `model/`, `ui/`.
+- `src/widgets/<Name>` — крупный блок экрана: `SiteHeader`, `Landing`, `DashboardShell`,
+  `PointsBoard`.
 - `src/modules/<module>` — код модуля со своими `api`, `model`, `ui` и `index.ts` с описанием
   модуля. Импортирует модули только `src/app` (через реестр `src/modules/index.ts`); `shared`,
   `entities`, `features`, `widgets` о модулях не знают. Модули не импортируют друг друга.
@@ -161,7 +163,7 @@ RPC поднимает исключение со snake_case-кодом (`raise e
 | --- | --- |
 | Код | `src/modules/<module>/` — `index.ts`, `api/`, `model/`, `ui/` |
 | Описание модуля | `src/modules/<module>/index.ts` → `ModuleDefinition` (`src/shared/lib/module-contract.ts`) |
-| Тексты | `messages/ru/<module>.json` (`nav.<segment>` — подписи пунктов меню) |
+| Тексты | `messages/ru/<module>.json` (`nav.<segment>` — пункты меню, `qr.<purpose>` — виды QR) |
 | Миграции | `supabase/migrations/<timestamp>_<module>_<name>.sql`, таблицы `<module>_*` |
 | Типы БД | `src/shared/api/supabase/schema/<module>.ts` |
 
@@ -170,6 +172,8 @@ RPC поднимает исключение со snake_case-кодом (`raise e
 - `nav` — сегменты пунктов меню в кабинете (`["home", "items"]`), `"home"` — главная модуля.
 - `pages` — страница на каждый сегмент: `/dashboard/[orgSlug]/<module>/<segment>/...rest`.
   Страница получает `organization` и `rest`. Маршрут уже проверил, что модуль подключён.
+- `qrPurposes` — виды QR модуля (`["table"]`). Владелец выпускает их на экране «Точки»
+  (`/dashboard/[orgSlug]/points`) только для подключённого модуля.
 - `publicPage` — гостевая страница по QR: `/q/<token>`. `resolve_qr()` уже проверил QR и
   подключение модуля; данные страница получает своей RPC по `token`.
 
@@ -190,11 +194,12 @@ select id, 'menu', 'active' from public.organizations where slug = '<slug>'
 on conflict (organization_id, module) do update set status = 'active', active_until = null;
 ```
 
-Выпустить тестовый QR модуля (ссылка — `http://localhost:3000/q/<token>`):
+QR модуля выпускается в кабинете: «Точки» → «Выпустить QR». То же через SQL
+(ссылка — `http://localhost:3000/q/<token>`):
 
 ```sql
-insert into public.qr_codes (organization_id, point_id, module, purpose)
-select o.id, p.id, 'menu', 'table'
+insert into public.qr_codes (organization_id, point_id, module, purpose, label)
+select o.id, p.id, 'menu', 'table', 'Стол 1'
 from public.organizations o join public.points p on p.organization_id = o.id and p.is_main
 where o.slug = '<slug>'
 returning token;

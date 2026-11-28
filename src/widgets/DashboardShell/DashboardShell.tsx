@@ -11,7 +11,7 @@ import {
   UnstyledButton,
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { LayoutDashboard, Lock, LogOut, Puzzle } from "lucide-react";
+import { LayoutDashboard, Lock, LogOut, MapPin, Puzzle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
@@ -81,6 +81,14 @@ const DashboardShell = ({ slug, email, moduleNav, children }: Props) => {
             label={t("overview")}
             leftSection={<LayoutDashboard size={18} />}
             active={isActive(base)}
+            onClick={close}
+          />
+          <NavLink
+            component={Link}
+            href={`${base}/points`}
+            label={t("points")}
+            leftSection={<MapPin size={18} />}
+            active={isActive(`${base}/points`)}
             onClick={close}
           />
           <NavLink

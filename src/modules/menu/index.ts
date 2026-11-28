@@ -6,6 +6,7 @@ import MenuPublic from "./ui/MenuPublic";
 export const menuModule: ModuleDefinition = {
   key: "menu",
   nav: ["home"],
+  qrPurposes: ["table"],
   pages: { home: MenuHome },
   publicPage: MenuPublic,
 };
