@@ -29,6 +29,7 @@ import {
 import {
   QrError,
   useOrganizationQrCodesQuery,
+  useReissueQrMutation,
   useSetQrActiveMutation,
   type QrCode,
   type QrPurposeOption,
@@ -51,6 +52,7 @@ const PointsBoard = ({ slug, qrPurposes }: Props) => {
   const { data: qrCodes = [] } = useOrganizationQrCodesQuery(organizationId);
   const setPointActive = useSetPointActiveMutation(organizationId);
   const setQrActive = useSetQrActiveMutation(organizationId);
+  const reissueQr = useReissueQrMutation(organizationId);
 
   const [editing, setEditing] = useState<Point | "new" | null>(null);
   const [issuingFor, setIssuingFor] = useState<Point | null>(null);
@@ -58,24 +60,37 @@ const PointsBoard = ({ slug, qrPurposes }: Props) => {
 
   const activeModules = new Set(modules.filter((item) => item.isActive).map((item) => item.key));
   const activePurposes = qrPurposes.filter((item) => activeModules.has(item.module));
-  const purposeLabel = (qr: QrCode) =>
-    qrPurposes.find((item) => item.module === qr.module && item.purpose === qr.purpose)?.label ??
-    qr.purpose;
+  const purposeOf = (qr: QrCode) =>
+    qrPurposes.find((item) => item.module === qr.module && item.purpose === qr.purpose);
+  const purposeLabel = (qr: QrCode) => purposeOf(qr)?.label ?? qr.purpose;
+  const isSingle = (qr: QrCode) => purposeOf(qr)?.perPoint === "single";
+
+  // QR «один на точку» с уже активным QR на этой точке второй раз не выпускается.
+  const hasActive = (pointQrs: QrCode[], module: string, purpose: string, exceptId?: string) =>
+    pointQrs.some(
+      (qr) => qr.isActive && qr.module === module && qr.purpose === purpose && qr.id !== exceptId,
+    );
+  const availablePurposes = (pointQrs: QrCode[]) =>
+    activePurposes.filter(
+      (item) => item.perPoint === "many" || !hasActive(pointQrs, item.module, item.purpose),
+    );
   const pointName = (id: string | null) => points.find((point) => point.id === id)?.name ?? "";
 
-  const showError = (error: Error) =>
+  const showPointError = (error: Error) =>
     notifications.show({
       color: "red",
-      message: t(
-        error instanceof PointError || error instanceof QrError
-          ? `points.errors.${error.key}`
-          : "points.errors.unknown",
-      ),
+      message: t(`points.errors.${error instanceof PointError ? error.key : "unknown"}`),
+    });
+
+  const showQrError = (error: Error) =>
+    notifications.show({
+      color: "red",
+      message: t(`qr.errors.${error instanceof QrError ? error.key : "unknown"}`),
     });
 
   const togglePoint = (point: Point) => {
     if (!point.isActive) {
-      setPointActive.mutate({ id: point.id, isActive: true }, { onError: showError });
+      setPointActive.mutate({ id: point.id, isActive: true }, { onError: showPointError });
       return;
     }
     modals.openConfirmModal({
@@ -87,13 +102,13 @@ const PointsBoard = ({ slug, qrPurposes }: Props) => {
       },
       confirmProps: { color: "red" },
       onConfirm: () =>
-        setPointActive.mutate({ id: point.id, isActive: false }, { onError: showError }),
+        setPointActive.mutate({ id: point.id, isActive: false }, { onError: showPointError }),
     });
   };
 
   const toggleQr = (qr: QrCode) => {
     if (!qr.isActive) {
-      setQrActive.mutate({ id: qr.id, isActive: true }, { onError: showError });
+      setQrActive.mutate({ id: qr.id, isActive: true }, { onError: showQrError });
       return;
     }
     modals.openConfirmModal({
@@ -104,9 +119,22 @@ const PointsBoard = ({ slug, qrPurposes }: Props) => {
         cancel: t("qr.deactivateConfirm.cancel"),
       },
       confirmProps: { color: "red" },
-      onConfirm: () => setQrActive.mutate({ id: qr.id, isActive: false }, { onError: showError }),
+      onConfirm: () => setQrActive.mutate({ id: qr.id, isActive: false }, { onError: showQrError }),
     });
   };
+
+  const reissue = (qr: QrCode) =>
+    modals.openConfirmModal({
+      title: t("qr.reissueConfirm.title"),
+      children: <Text size="sm">{t("qr.reissueConfirm.text")}</Text>,
+      labels: { confirm: t("qr.reissueConfirm.confirm"), cancel: t("qr.reissueConfirm.cancel") },
+      confirmProps: { color: "red" },
+      onConfirm: () =>
+        reissueQr.mutate(qr.id, {
+          onSuccess: () => notifications.show({ color: "green", message: t("qr.reissued") }),
+          onError: showQrError,
+        }),
+    });
 
   return (
     <Stack gap="lg" className={styles.board}>
@@ -222,28 +250,44 @@ const PointsBoard = ({ slug, qrPurposes }: Props) => {
                         </Menu.Target>
                         <Menu.Dropdown>
                           <Menu.Item onClick={() => setShown(qr)}>{t("qr.open")}</Menu.Item>
-                          <Menu.Item
-                            color={qr.isActive ? "red" : undefined}
-                            onClick={() => toggleQr(qr)}
-                          >
-                            {qr.isActive ? t("qr.deactivate") : t("qr.activate")}
-                          </Menu.Item>
+                          {qr.isActive && isSingle(qr) && (
+                            <Menu.Item onClick={() => reissue(qr)}>{t("qr.reissue")}</Menu.Item>
+                          )}
+                          {/* Второй активный QR «один на точку» включить нельзя. */}
+                          {(qr.isActive ||
+                            !isSingle(qr) ||
+                            !hasActive(pointQrs, qr.module, qr.purpose, qr.id)) && (
+                            <Menu.Item
+                              color={qr.isActive ? "red" : undefined}
+                              onClick={() => toggleQr(qr)}
+                            >
+                              {qr.isActive ? t("qr.deactivate") : t("qr.activate")}
+                            </Menu.Item>
+                          )}
                         </Menu.Dropdown>
                       </Menu>
                     </Group>
                   </Group>
                 );
               })}
-              {point.isActive && (
-                <Button
-                  variant="light"
-                  leftSection={<QrIcon size={18} />}
-                  onClick={() => setIssuingFor(point)}
-                  className={styles.board__issue}
-                >
-                  {t("qr.issue")}
-                </Button>
-              )}
+              {point.isActive &&
+                activePurposes.length > 0 &&
+                availablePurposes(pointQrs).length === 0 && (
+                  <Text size="sm" c="dimmed">
+                    {t("qr.allIssued")}
+                  </Text>
+                )}
+              {point.isActive &&
+                (activePurposes.length === 0 || availablePurposes(pointQrs).length > 0) && (
+                  <Button
+                    variant="light"
+                    leftSection={<QrIcon size={18} />}
+                    onClick={() => setIssuingFor(point)}
+                    className={styles.board__issue}
+                  >
+                    {t("qr.issue")}
+                  </Button>
+                )}
             </Stack>
           </Card>
         );
@@ -272,7 +316,7 @@ const PointsBoard = ({ slug, qrPurposes }: Props) => {
           organizationId={organizationId}
           slug={slug}
           point={issuingFor}
-          purposes={activePurposes}
+          purposes={availablePurposes(qrCodes.filter((qr) => qr.pointId === issuingFor.id))}
           opened
           onClose={() => setIssuingFor(null)}
         />

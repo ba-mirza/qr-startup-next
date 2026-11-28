@@ -31,6 +31,14 @@ export const useIssueQrMutation = (organizationId: string) => {
   });
 };
 
+export const useReissueQrMutation = (organizationId: string) => {
+  const invalidate = useInvalidateQrCodes(organizationId);
+  return useMutation({
+    mutationFn: (id: string) => qrApi.reissue(getSupabase(), id),
+    onSuccess: invalidate,
+  });
+};
+
 export const useSetQrActiveMutation = (organizationId: string) => {
   const invalidate = useInvalidateQrCodes(organizationId);
   return useMutation({

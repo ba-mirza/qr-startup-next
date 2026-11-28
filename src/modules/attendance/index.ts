@@ -6,7 +6,7 @@ import AttendancePublic from "./ui/AttendancePublic";
 export const attendanceModule: ModuleDefinition = {
   key: "attendance",
   nav: ["home"],
-  qrPurposes: ["check_in"],
+  qrPurposes: [{ purpose: "check_in", perPoint: "single" }],
   pages: { home: AttendanceHome },
   publicPage: AttendancePublic,
 };

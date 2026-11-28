@@ -4,6 +4,7 @@ export { qrQueryKeys } from "./api/qr.keys";
 export {
   useIssueQrMutation,
   useOrganizationQrCodesQuery,
+  useReissueQrMutation,
   useSetQrActiveMutation,
 } from "./api/qr.queries";
 export type { QrCode, QrIssueInput, QrPurposeOption, ResolvedQr } from "./model/types";

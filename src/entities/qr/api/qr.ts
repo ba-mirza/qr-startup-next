@@ -21,7 +21,7 @@ const toQrCode = (row: Tables<"qr_codes">): QrCode[] =>
       ]
     : [];
 
-export type QrErrorKey = "forbidden" | "unknown";
+export type QrErrorKey = "forbidden" | "moduleInactive" | "notFound" | "unknown";
 
 export class QrError extends Error {
   constructor(readonly key: QrErrorKey) {
@@ -58,6 +58,16 @@ export const qrApi = {
       label: input.label,
     });
     if (error) throw new QrError(error.code === "42501" ? "forbidden" : "unknown");
+  },
+
+  // Старый QR выключается, новый с тем же назначением выпускается одной транзакцией.
+  reissue: async (client: Supabase, id: string): Promise<void> => {
+    const { error } = await client.rpc("reissue_qr", { p_qr_id: id });
+    if (!error) return;
+    // Обновить старый QR удалось, значит права владельца есть: 42501 — от вставки нового,
+    // то есть модуль не подключён.
+    if (error.message === "qr_not_found") throw new QrError("notFound");
+    throw new QrError(error.code === "42501" ? "moduleInactive" : "unknown");
   },
 
   setActive: async (client: Supabase, id: string, isActive: boolean): Promise<void> => {

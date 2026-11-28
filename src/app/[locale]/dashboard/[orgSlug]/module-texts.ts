@@ -29,9 +29,10 @@ export const buildModuleNav = async (): Promise<ModuleNav> => {
 export const buildQrPurposes = async (): Promise<QrPurposeOption[]> => {
   const texts = await getModuleTexts();
   return Object.values(moduleRegistry).flatMap((definition) =>
-    definition.qrPurposes.map((purpose) => ({
+    definition.qrPurposes.map(({ purpose, perPoint }) => ({
       module: definition.key,
       purpose,
+      perPoint,
       label: texts[definition.key]?.qr?.[purpose] ?? purpose,
     })),
   );

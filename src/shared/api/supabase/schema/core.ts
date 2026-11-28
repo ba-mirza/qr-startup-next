@@ -185,6 +185,10 @@ export type CoreTables = {
 };
 
 export type CoreFunctions = {
+  reissue_qr: {
+    Args: { p_qr_id: string };
+    Returns: CoreTables["qr_codes"]["Row"];
+  };
   resolve_qr: {
     Args: { p_token: string };
     Returns: { module: string; purpose: string };

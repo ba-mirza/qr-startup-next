@@ -4,7 +4,7 @@ import { Alert, Button, Modal, Select, Stack, Text, TextInput } from "@mantine/c
 import { zodResolver } from "@hookform/resolvers/zod";
 import { notifications } from "@mantine/notifications";
 import { useTranslations } from "next-intl";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 
 import type { Point } from "@/entities/point";
 import { QrError, useIssueQrMutation, type QrPurposeOption } from "@/entities/qr";
@@ -44,6 +44,13 @@ const IssueQrModal = ({ organizationId, slug, point, purposes, opened, onClose }
     },
   });
 
+  // У QR «один на точку» подписи нет: он один, отличать не от чего.
+  const selectedOption = useWatch({ control, name: "option" });
+  const selected = purposes.find(
+    (item) => toOptionValue(item.module, item.purpose) === selectedOption,
+  );
+  const withLabel = selected?.perPoint !== "single";
+
   const fieldError = (message?: string) => message && t(`errors.${message as FieldErrorKey}`);
 
   const handleClose = () => {
@@ -53,16 +60,13 @@ const IssueQrModal = ({ organizationId, slug, point, purposes, opened, onClose }
   };
 
   const onSubmit = handleSubmit((values) => {
-    const selected = purposes.find(
-      (item) => toOptionValue(item.module, item.purpose) === values.option,
-    );
     if (!selected) return;
     issue.mutate(
       {
         pointId: point.id,
         module: selected.module,
         purpose: selected.purpose,
-        label: values.label || null,
+        label: withLabel ? values.label || null : null,
       },
       {
         onSuccess: () => {
@@ -116,14 +120,16 @@ const IssueQrModal = ({ organizationId, slug, point, purposes, opened, onClose }
                 />
               )}
             />
-            <TextInput
-              label={t("label")}
-              placeholder={t("labelPlaceholder")}
-              description={t("labelHint")}
-              maxLength={60}
-              error={fieldError(errors.label?.message)}
-              {...register("label")}
-            />
+            {withLabel && (
+              <TextInput
+                label={t("label")}
+                placeholder={t("labelPlaceholder")}
+                description={t("labelHint")}
+                maxLength={60}
+                error={fieldError(errors.label?.message)}
+                {...register("label")}
+              />
+            )}
             <Button type="submit" size="md" fullWidth loading={issue.isPending}>
               {t("submit")}
             </Button>
