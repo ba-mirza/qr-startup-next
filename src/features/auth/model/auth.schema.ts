@@ -22,6 +22,9 @@ export type RegisterValues = z.infer<typeof registerSchema>;
 export type AuthErrorKey =
   | "invalidCredentials"
   | "emailNotConfirmed"
+  | "emailNotAuthorized"
+  | "emailAddressInvalid"
+  | "signupDisabled"
   | "userExists"
   | "weakPassword"
   | "rateLimit"

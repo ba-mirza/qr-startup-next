@@ -5,15 +5,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { Controller, useForm, useWatch } from "react-hook-form";
 
-import {
-  CreateOrganizationError,
-  useCreateOrganizationMutation,
-} from "@/entities/organization";
+import { CreateOrganizationError, useCreateOrganizationMutation } from "@/entities/organization";
 import { useRouter } from "@/i18n/navigation";
 
 import { createOrganizationSchema, type CreateOrganizationValues } from "../model/schema";
 
-type ErrorKey = "nameShort" | "invalidTaxId";
+type ErrorKey = "nameShort" | "taxIdLength" | "invalidTaxId";
 
 const CreateOrganizationForm = () => {
   const t = useTranslations("onboarding");
@@ -72,7 +69,7 @@ const CreateOrganizationForm = () => {
         </div>
         <TextInput
           label={taxIdType === "bin" ? t("fields.taxIdBin") : t("fields.taxIdIin")}
-          description={t("fields.taxIdHint")}
+          description={taxIdType === "bin" ? t("fields.taxIdBinHint") : t("fields.taxIdIinHint")}
           inputMode="numeric"
           maxLength={12}
           autoComplete="off"

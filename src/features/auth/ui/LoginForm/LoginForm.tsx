@@ -3,12 +3,12 @@
 import { Alert, Anchor, Button, PasswordInput, Stack, TextInput } from "@mantine/core";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 
 import { Link, useRouter } from "@/i18n/navigation";
 
 import { AuthRequestError } from "../../api/auth.api";
-import { useSignInMutation } from "../../api/auth.queries";
+import { useResendConfirmationMutation, useSignInMutation } from "../../api/auth.queries";
 import { loginSchema, type LoginValues } from "../../model/auth.schema";
 import AuthCard from "../AuthCard";
 
@@ -18,11 +18,14 @@ const LoginForm = ({ callbackError = false }: Props) => {
   const t = useTranslations("auth");
   const router = useRouter();
   const signIn = useSignInMutation();
+  const resend = useResendConfirmationMutation();
   const {
     register,
     handleSubmit,
+    control,
     formState: { errors },
   } = useForm<LoginValues>({ resolver: zodResolver(loginSchema) });
+  const email = useWatch({ control, name: "email" });
 
   const onSubmit = handleSubmit((values) =>
     signIn.mutate(values, {
@@ -34,6 +37,7 @@ const LoginForm = ({ callbackError = false }: Props) => {
   );
 
   const errorKey = signIn.error instanceof AuthRequestError ? signIn.error.key : "unknown";
+  const resendErrorKey = resend.error instanceof AuthRequestError ? resend.error.key : "unknown";
 
   return (
     <AuthCard
@@ -50,7 +54,26 @@ const LoginForm = ({ callbackError = false }: Props) => {
     >
       <form onSubmit={onSubmit} noValidate>
         <Stack gap="md">
-          {signIn.isError && <Alert color="red">{t(`errors.${errorKey}`)}</Alert>}
+          {signIn.isError && (
+            <Alert color="red">
+              <Stack gap="xs" align="flex-start">
+                {t(`errors.${errorKey}`)}
+                {errorKey === "emailNotConfirmed" && !resend.isSuccess && (
+                  <Button
+                    size="xs"
+                    variant="white"
+                    color="red"
+                    loading={resend.isPending}
+                    onClick={() => resend.mutate(email)}
+                  >
+                    {t("notConfirmed.resend")}
+                  </Button>
+                )}
+              </Stack>
+            </Alert>
+          )}
+          {resend.isSuccess && <Alert color="green">{t("notConfirmed.resent", { email })}</Alert>}
+          {resend.isError && <Alert color="red">{t(`errors.${resendErrorKey}`)}</Alert>}
           {callbackError && signIn.isIdle && <Alert color="red">{t("errors.callback")}</Alert>}
           <TextInput
             label={t("fields.email")}
