@@ -28,18 +28,20 @@ const OrganizationLayout = async ({ children, params }: Props) => {
   });
   if (!organization) notFound();
 
-  await queryClient.prefetchQuery({
-    queryKey: moduleQueryKeys.forOrganization(organization.id),
-    queryFn: () => moduleApi.listForOrganization(client, organization.id),
-  });
-
-  const {
-    data: { user },
-  } = await client.auth.getUser();
+  // Email берём из JWT (getClaims проверяет его локально): лишний запрос в Supabase Auth
+  // на каждый рендер кабинета не нужен.
+  const [claims] = await Promise.all([
+    client.auth.getClaims(),
+    queryClient.prefetchQuery({
+      queryKey: moduleQueryKeys.forOrganization(organization.id),
+      queryFn: () => moduleApi.listForOrganization(client, organization.id),
+    }),
+  ]);
+  const email = claims.data?.claims.email ?? null;
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <DashboardShell slug={orgSlug} email={user?.email ?? null} moduleNav={await buildModuleNav()}>
+      <DashboardShell slug={orgSlug} email={email} moduleNav={await buildModuleNav()}>
         {children}
       </DashboardShell>
     </HydrationBoundary>
