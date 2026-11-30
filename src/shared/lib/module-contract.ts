@@ -15,6 +15,26 @@ export type ModulePageProps = { organization: ModuleOrganization; rest: string[]
 // модуль подключён. Данные модуль получает своей RPC по тому же token.
 export type ModulePublicPageProps = { token: string; purpose: string };
 
+// Экран персонала после входа: /s/[orgSlug]/[module]. Вход уже проверен (staff_me):
+// доступ активен, модуль подключён. Данные — RPC модуля через current_staff_id().
+export type ModuleStaffPageProps = {
+  staff: {
+    id: string;
+    name: string;
+    organization: { id: string; slug: string; name: string };
+    point: { id: string; name: string } | null;
+  };
+};
+
+// Персонал модуля: владелец создаёт доступы в кабинете, человек входит на /s/[orgSlug].
+export type ModuleStaffDefinition = {
+  // Сотрудник — пароль, касса — PIN (короче, удобно перевыпускать при смене кассира).
+  secret: "password" | "pin";
+  // Доступ привязан к точке (касса) или работает на любой (сотрудник).
+  needsPoint: boolean;
+  page: ComponentType<ModuleStaffPageProps>;
+};
+
 // single — на точке один такой QR (отметка сотрудников): без подписи, с перевыпуском.
 // many — сколько угодно QR с подписями (столы в меню).
 export type QrPurposeDefinition = { purpose: string; perPoint: "single" | "many" };
@@ -29,6 +49,8 @@ export type ModuleDefinition = {
   // Виды QR модуля (qr_codes.purpose), которые владелец выпускает на экране «Точки».
   // Подпись — из messages/<locale>/<module>.json → qr.<purpose>.
   qrPurposes: readonly QrPurposeDefinition[];
+  // Персонал модуля, если модуль с ним работает.
+  staff?: ModuleStaffDefinition;
   // Гостевая страница по QR, если модуль работает с анонимами.
   publicPage?: ComponentType<ModulePublicPageProps>;
 };

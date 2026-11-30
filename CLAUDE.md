@@ -100,14 +100,17 @@ RPC поднимает исключение со snake_case-кодом (`raise e
    UX, не защита.
 3. **Роли.** Владелец управляет организацией. Кассир работает только на своей точке и только
    в своём экране модуля.
-4. **Анонимы** (скан QR сотрудником, отзыв, меню) — только через RPC: `security definer`,
+4. **Персонал** (сотрудник, кассир) входит на `/s/[orgSlug]` логином и паролем/PIN: анонимная
+   сессия Supabase + `staff_sign_in`. Такая сессия — тоже роль `authenticated`, поэтому в
+   ядре она не владелец (`is_anonymous()`), а в модуле — только через `current_staff_id()`.
+5. **Анонимы** (гость: отзыв, меню) — только через RPC: `security definer`,
    `set search_path = ''`, валидация входа внутри, `grant execute ... to anon`. Прямой доступ
    анонимов к таблицам запрещён.
-5. **Функции:** у каждой новой `revoke execute ... from public, anon` и явный `grant` нужным
+6. **Функции:** у каждой новой `revoke execute ... from public, anon` и явный `grant` нужным
    ролям (по умолчанию Postgres выдаёт execute всем).
-6. `service_role` / secret-ключ в приложении не использовать. Секреты не коммитить: `.env*` в
+7. `service_role` / secret-ключ в приложении не использовать. Секреты не коммитить: `.env*` в
    `.gitignore`, пример — `.env.example`.
-7. Редиректы по `?next=` — только на внутренние пути (см. `app/auth/callback/route.ts`).
+8. Редиректы по `?next=` — только на внутренние пути (см. `app/auth/callback/route.ts`).
 
 ## База данных
 
@@ -172,6 +175,10 @@ RPC поднимает исключение со snake_case-кодом (`raise e
 - `nav` — сегменты пунктов меню в кабинете (`["home", "items"]`), `"home"` — главная модуля.
 - `pages` — страница на каждый сегмент: `/dashboard/[orgSlug]/<module>/<segment>/...rest`.
   Страница получает `organization` и `rest`. Маршрут уже проверил, что модуль подключён.
+- `staff` — персонал модуля (необязательно): `secret` (`password` | `pin`), `needsPoint`, `page` —
+  экран после входа на `/s/[orgSlug]/[module]`. Владелец создаёт доступы компонентом ядра
+  `StaffManager` (`@/features/manage-staff`) на странице модуля. В политиках и RPC модуля
+  сотрудник — `public.current_staff_id(organization_id, '<module>')`.
 - `qrPurposes` — виды QR модуля: `[{ purpose: "table", perPoint: "many" }]`. Владелец выпускает
   их на экране «Точки» (`/dashboard/[orgSlug]/points`) только для подключённого модуля.
   `single` — один QR на точку, без подписи, с перевыпуском (отметка сотрудников);
