@@ -23,7 +23,7 @@ const matches = (path: string, prefixes: string[]) =>
 // Оптимистичная проверка для редиректов. Права на данные проверяет RLS.
 export const proxy = async (request: NextRequest) => {
   const response = intlMiddleware(request);
-  const user = await refreshSession(request, response);
+  const session = await refreshSession(request, response);
   const { prefix, path } = splitLocale(request.nextUrl.pathname);
 
   const redirectTo = (target: string) => {
@@ -36,7 +36,7 @@ export const proxy = async (request: NextRequest) => {
   };
 
   // Анонимная сессия — это вход персонала (/s/...), а не владельца: в кабинет не пускаем.
-  const isOwner = Boolean(user) && !user?.is_anonymous;
+  const isOwner = session !== null && !session.isAnonymous;
   if (!isOwner && matches(path, PROTECTED)) return redirectTo("/login");
   if (isOwner && matches(path, AUTH_ONLY_FOR_GUESTS)) return redirectTo("/dashboard");
 

@@ -19,7 +19,10 @@ const StaffSignInPage = async ({ params }: Props) => {
   const locale = toLocale(rawLocale);
   setRequestLocale(locale);
 
-  const me = await staffApi.me(await createServerSupabase());
+  // Без анонимной сессии (первый вход) staff_me не вызываем: это лишний запрос в Supabase.
+  const client = await createServerSupabase();
+  const { data } = await client.auth.getClaims();
+  const me = data?.claims.is_anonymous ? await staffApi.me(client) : null;
   if (me && me.organization.slug === orgSlug) {
     redirect({ href: `/s/${orgSlug}/${me.module}`, locale });
   }
