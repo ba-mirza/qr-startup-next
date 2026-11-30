@@ -27,18 +27,24 @@
     color: var(--mantine-color-dimmed)
     font-size: var(--mantine-font-size-sm)
 
-// На печати лист занимает страницу A4: крупный QR, без рамки.
-@media print
-  .sheet
-    border: none
-    gap: 16px
+  // Копия для печати: на экране не видна, на бумаге — лист A4 с крупным QR.
+  &--print
+    display: none
 
-    &__title
+@media print
+  .sheet--print
+    display: flex
+    justify-content: center
+    min-height: 100vh
+    gap: 16px
+    border: none
+
+    .sheet__title
       font-size: 40px
 
-    &__point,
-    &__hint
+    .sheet__point,
+    .sheet__hint
       font-size: 22px
 
-    &__code
+    .sheet__code
       max-width: 120mm
