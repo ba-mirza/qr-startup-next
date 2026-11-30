@@ -35,8 +35,10 @@ export const proxy = async (request: NextRequest) => {
     return redirect;
   };
 
-  if (!user && matches(path, PROTECTED)) return redirectTo("/login");
-  if (user && matches(path, AUTH_ONLY_FOR_GUESTS)) return redirectTo("/dashboard");
+  // Анонимная сессия — это вход персонала (/s/...), а не владельца: в кабинет не пускаем.
+  const isOwner = Boolean(user) && !user?.is_anonymous;
+  if (!isOwner && matches(path, PROTECTED)) return redirectTo("/login");
+  if (isOwner && matches(path, AUTH_ONLY_FOR_GUESTS)) return redirectTo("/dashboard");
 
   return response;
 };

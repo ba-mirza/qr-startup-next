@@ -46,6 +46,9 @@ Supabase CLI не используется. Миграции лежат в `supa
 - Site URL: `http://localhost:3000` (на проде — домен);
 - Redirect URLs: `http://localhost:3000/auth/callback`.
 
+В Authentication → Sign In / Providers включить **Allow anonymous sign-ins**: на нём работает
+вход персонала (`/s/<org>`).
+
 Письма подтверждения email. Встроенная почта Supabase отправляет их **только на адреса
 участников команды проекта** и всего несколько штук в час. Поэтому:
 
@@ -62,15 +65,17 @@ Email при регистрации должен быть настоящим: н
 ```
 src/
   app/
-    [locale]/          лендинг, (focus)/ — вход, регистрация, онбординг; dashboard/; q/[token] — вход по QR
+    [locale]/          лендинг, (focus)/ — вход, регистрация, онбординг; dashboard/; q/[token] — вход по QR;
+                       s/[orgSlug] — вход персонала и его экран
     auth/callback/     обмен кода подтверждения email на сессию
     providers.tsx      Mantine, TanStack Query
   proxy.ts             язык, обновление сессии, защита /dashboard и /onboarding
   i18n/                роутинг, навигация, загрузка сообщений
   shared/              api/supabase, config, lib, ui (тема, общие компоненты), styles
-  entities/            organization, module, session, point, qr
-  features/            auth, create-organization, connect-module, manage-points, manage-qr
-  widgets/             SiteHeader, SiteFooter, Landing, DashboardShell, DashboardOverview, ModuleLocked, PointsBoard
+  entities/            organization, module, session, point, qr, staff
+  features/            auth, create-organization, connect-module, manage-points, manage-qr,
+                       staff-sign-in, manage-staff
+  widgets/             SiteHeader, SiteFooter, Landing, DashboardShell, DashboardOverview, ModuleLocked, PointsBoard, StaffShell
   modules/             модули: attendance, feedback, menu + реестр index.ts
 messages/<locale>/     тексты: core.json + <module>.json (заполняется только ru)
 supabase/migrations/   SQL-миграции
@@ -102,6 +107,8 @@ auth.users ─< org_members >─ organizations (tax_id + tax_id_type, slug, time
 - Онбординг: создание организации
 - Кабинет: боковое меню по подключённым модулям, обзор, каталог модулей, пробный период
   посещаемости, экран «Подключить» для закрытых модулей
+- Вход персонала (сотрудник, кассир) по ссылке организации: логин и пароль/PIN от владельца,
+  блокировка после 5 неверных попыток, сброс и разблокировка владельцем
 - Точки: создание, изменение, выключение; выпуск, печать и выключение QR-кодов модулей
 
 ## Модули
