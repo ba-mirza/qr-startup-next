@@ -13,7 +13,14 @@
     "register": "Начать бесплатно",
     "dashboard": "В кабинет",
     "openMenu": "Открыть меню",
-    "language": "Язык"
+    "language": "Язык",
+    "profile": {
+      "open": "Меню профиля",
+      "dashboard": "Кабинет",
+      "settings": "Настройки профиля",
+      "soon": "Скоро",
+      "signOut": "Выйти"
+    }
   },
   "landing": {
     "hero": {
@@ -204,7 +211,8 @@
       "soon": "скоро",
       "signOut": "Выйти",
       "openMenu": "Меню",
-      "points": "Точки"
+      "points": "Точки",
+      "home": "На главную"
     },
     "overview": {
       "title": "Обзор",

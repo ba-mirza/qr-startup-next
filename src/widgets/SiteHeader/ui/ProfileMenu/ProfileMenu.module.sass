@@ -1,0 +1,20 @@
+@use "@/shared/styles/mixins" as *
+
+.profile
+  display: flex
+  align-items: center
+  gap: 4px
+  padding: 2px 6px 2px 2px
+  border-radius: var(--mantine-radius-xl)
+  transition: background-color 150ms ease
+
+  @include hover
+    background: var(--mantine-color-gray-1)
+
+  &__chevron
+    color: var(--mantine-color-gray-6)
+
+  &__email
+    overflow: hidden
+    text-overflow: ellipsis
+    white-space: nowrap

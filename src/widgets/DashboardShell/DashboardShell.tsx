@@ -60,14 +60,18 @@ const DashboardShell = ({ slug, email, moduleNav, children }: Props) => {
     >
       <AppShell.Header hiddenFrom="md" className={styles.shell__header}>
         <Group h="100%" px="md" justify="space-between">
-          <Logo />
+          <Link href="/" aria-label={t("home")}>
+            <Logo />
+          </Link>
           <Burger opened={opened} onClick={toggle} size="sm" aria-label={t("openMenu")} />
         </Group>
       </AppShell.Header>
 
       <AppShell.Navbar className={styles.shell__navbar}>
         <div className={styles.shell__brand}>
-          <Logo />
+          <Link href="/" aria-label={t("home")}>
+            <Logo />
+          </Link>
           <Text fw={600} mt="md" truncate>
             {organization?.name}
           </Text>
