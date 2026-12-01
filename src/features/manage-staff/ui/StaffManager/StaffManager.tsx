@@ -29,6 +29,7 @@ import {
   type StaffSecretKind,
 } from "@/entities/staff";
 import type { ModuleKey } from "@/shared/config/site";
+import { useOrigin } from "@/shared/lib/use-origin";
 
 import CredentialsModal from "../CredentialsModal";
 import StaffFormModal from "../StaffFormModal";
@@ -59,7 +60,7 @@ const StaffManager = ({
   const [creating, setCreating] = useState(false);
   const [credentials, setCredentials] = useState<StaffCredentials | null>(null);
 
-  const origin = typeof window === "undefined" ? "" : window.location.origin;
+  const origin = useOrigin();
   const signInLink = `${origin}/s/${organizationSlug}`;
   const pointName = (id: string | null) => points.find((point) => point.id === id)?.name;
   const isLocked = (account: StaffAccount) =>

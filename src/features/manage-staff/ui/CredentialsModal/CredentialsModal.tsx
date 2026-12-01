@@ -5,6 +5,7 @@ import { Check, Copy } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import type { StaffCredentials, StaffSecretKind } from "@/entities/staff";
+import { useOrigin } from "@/shared/lib/use-origin";
 
 import styles from "./CredentialsModal.module.sass";
 
@@ -18,7 +19,7 @@ type Props = {
 // Секрет виден только здесь и только один раз: в базе лежит лишь хеш.
 const CredentialsModal = ({ credentials, secretKind, organizationSlug, onClose }: Props) => {
   const t = useTranslations("staff.manager");
-  const origin = typeof window === "undefined" ? "" : window.location.origin;
+  const origin = useOrigin();
   const link = `${origin}/s/${organizationSlug}`;
 
   const rows = credentials
