@@ -209,14 +209,26 @@ export const attendanceApi = {
     organizationId: string,
     settings: AttendanceSettings,
   ): Promise<void> => {
-    const { error } = await client.from("attendance_settings").upsert({
-      organization_id: organizationId,
+    const values = {
       auto_close_time: settings.autoCloseTime,
       repeat_scan_minutes: settings.repeatScanMinutes,
       selfie_on_check_in: settings.selfieOnCheckIn,
       geo_required: settings.geoRequired,
       geo_radius_m: settings.geoRadiusM,
-    });
+    };
+    // Не upsert: он переписывает и organization_id, а права менять эту колонку нет.
+    // Сначала обновляем; строки ещё нет — создаём.
+    const updated = await client
+      .from("attendance_settings")
+      .update(values)
+      .eq("organization_id", organizationId)
+      .select("organization_id");
+    if (updated.error) throw toAttendanceError(updated.error);
+    if (updated.data.length > 0) return;
+
+    const { error } = await client
+      .from("attendance_settings")
+      .insert({ organization_id: organizationId, ...values });
     if (error) throw toAttendanceError(error);
   },
 };
