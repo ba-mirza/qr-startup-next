@@ -1,10 +1,24 @@
 "use client";
 
-import { Alert, Button, Card, Loader, NumberInput, Stack, TextInput, Title } from "@mantine/core";
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  Divider,
+  Group,
+  Loader,
+  NumberInput,
+  Stack,
+  Switch,
+  Text,
+  TextInput,
+  Title,
+} from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 
 import type { ModulePageProps } from "@/shared/lib/module-contract";
 
@@ -19,7 +33,7 @@ import {
 } from "../../model/settings.schema";
 import type { AttendanceSettings as Settings } from "../../model/types";
 
-type FieldErrorKey = "timeInvalid" | "minutesRange";
+type FieldErrorKey = "timeInvalid" | "minutesRange" | "radiusRange";
 
 type FormProps = { organizationId: string; initial: Settings };
 
@@ -37,6 +51,7 @@ const SettingsForm = ({ organizationId, initial }: FormProps) => {
     defaultValues: initial,
   });
 
+  const geoRequired = useWatch({ control, name: "geoRequired" });
   const fieldError = (message?: string) => message && t(`errors.${message as FieldErrorKey}`);
   const errorKey = save.error instanceof AttendanceError ? save.error.key : "unknown";
 
@@ -78,6 +93,46 @@ const SettingsForm = ({ organizationId, initial }: FormProps) => {
             />
           )}
         />
+        <Divider />
+        <Group gap="xs" wrap="nowrap" align="flex-start">
+          <Badge color="yellow" variant="light">
+            {t("premium")}
+          </Badge>
+          <Text size="xs" c="dimmed">
+            {t("premiumHint")}
+          </Text>
+        </Group>
+        <Switch
+          label={t("selfieOnCheckIn")}
+          description={t("selfieOnCheckInHint")}
+          {...register("selfieOnCheckIn")}
+        />
+        <Switch
+          label={t("geoRequired")}
+          description={t("geoRequiredHint")}
+          {...register("geoRequired")}
+        />
+        {geoRequired && (
+          <Controller
+            control={control}
+            name="geoRadiusM"
+            render={({ field }) => (
+              <NumberInput
+                label={t("geoRadiusM")}
+                description={t("geoRadiusMHint")}
+                min={50}
+                max={1000}
+                step={50}
+                allowDecimal={false}
+                allowNegative={false}
+                value={field.value}
+                onChange={(value) => field.onChange(typeof value === "number" ? value : Number.NaN)}
+                onBlur={field.onBlur}
+                error={fieldError(errors.geoRadiusM?.message)}
+              />
+            )}
+          />
+        )}
         <Button type="submit" loading={save.isPending} disabled={!isDirty} fullWidth>
           {t("save")}
         </Button>

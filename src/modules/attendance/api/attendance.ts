@@ -1,17 +1,32 @@
 import type { Supabase } from "@/shared/api/supabase";
 
 import type {
+  AttendanceGeo,
+  AttendanceGeoStatus,
   AttendanceJournal,
   AttendanceMyShifts,
+  AttendanceScanFailure,
+  AttendanceScanInput,
   AttendanceScanResult,
   AttendanceSettings,
 } from "../model/types";
 
-const SCAN_ERRORS: Record<string, Extract<AttendanceScanResult, { ok: false }>["error"]> = {
+export const SELFIE_BUCKET = "attendance-selfies";
+// Срок signed URL, секунды: больше gcTime queryCacheConfig.staticData (6 ч).
+const SELFIE_URL_TTL = 7 * 60 * 60;
+
+const SCAN_ERRORS: Record<string, AttendanceScanFailure["error"]> = {
   qr_invalid: "qrInvalid",
   module_inactive: "moduleInactive",
   not_signed_in: "notSignedIn",
+  location_invalid: "locationInvalid",
+  selfie_invalid: "selfieInvalid",
 };
+
+const toGeo = (
+  status: AttendanceGeoStatus | null | undefined,
+  distance: number | null | undefined,
+): AttendanceGeo => (status ? { status, distanceM: distance ?? null } : null);
 
 type ShiftRow = {
   id: string;
@@ -34,6 +49,9 @@ const toShift = (row: ShiftRow) => ({
 export const DEFAULT_ATTENDANCE_SETTINGS: AttendanceSettings = {
   autoCloseTime: "00:00",
   repeatScanMinutes: 5,
+  selfieOnCheckIn: false,
+  geoRequired: false,
+  geoRadiusM: 150,
 };
 
 export class AttendanceError extends Error {
@@ -55,14 +73,36 @@ const toAttendanceError = (error: { message: string; code?: string }) =>
 
 export const attendanceApi = {
   // Отметка по скану QR точки: приход, уход или повтор в окне защиты.
-  scan: async (client: Supabase, token: string): Promise<AttendanceScanResult> => {
-    const { data, error } = await client.rpc("attendance_scan", { p_token: token });
+  scan: async (
+    client: Supabase,
+    token: string,
+    input?: AttendanceScanInput,
+  ): Promise<AttendanceScanResult> => {
+    const { data, error } = await client.rpc("attendance_scan", {
+      p_token: token,
+      p_selfie_path: input?.selfiePath ?? null,
+      p_lat: input?.location?.lat ?? null,
+      p_lng: input?.location?.lng ?? null,
+      p_accuracy_m: input?.location?.accuracyM ?? null,
+    });
     if (error) return { ok: false, error: "unknown", organizationSlug: null };
+    if (!data.ok && data.error === "requirements" && "staff_account_id" in data) {
+      return {
+        ok: false,
+        error: "requirements",
+        action: data.action,
+        selfie: data.selfie,
+        selfieConsent: data.selfie_consent,
+        location: data.location,
+        organizationId: data.organization_id,
+        staffId: data.staff_account_id,
+      };
+    }
     if (!data.ok) {
       return {
         ok: false,
         error: SCAN_ERRORS[data.error] ?? "unknown",
-        organizationSlug: data.organization_slug ?? null,
+        organizationSlug: "organization_slug" in data ? (data.organization_slug ?? null) : null,
       };
     }
     return {
@@ -73,7 +113,42 @@ export const attendanceApi = {
       timezone: data.timezone,
       checkInAt: data.check_in_at,
       checkOutAt: data.check_out_at ?? null,
+      geo: toGeo(data.geo_status, data.distance_m),
     };
+  },
+
+  giveSelfieConsent: async (client: Supabase, organizationId: string): Promise<void> => {
+    const { error } = await client.rpc("attendance_give_selfie_consent", {
+      p_organization_id: organizationId,
+    });
+    if (error) throw toAttendanceError(error);
+  },
+
+  // Путь <org>/<staff>/<uuid>.jpg — его же проверяют политика Storage и attendance_scan.
+  uploadSelfie: async (
+    client: Supabase,
+    organizationId: string,
+    staffId: string,
+    photo: Blob,
+  ): Promise<string> => {
+    const path = `${organizationId}/${staffId}/${crypto.randomUUID()}.jpg`;
+    const { error } = await client.storage
+      .from(SELFIE_BUCKET)
+      .upload(path, photo, { contentType: "image/jpeg", upsert: false });
+    if (error) throw new AttendanceError("unknown");
+    return path;
+  },
+
+  // Временные ссылки на селфи для журнала: bucket закрытый, читает только владелец.
+  selfieUrls: async (client: Supabase, paths: string[]): Promise<Record<string, string>> => {
+    if (paths.length === 0) return {};
+    const { data, error } = await client.storage
+      .from(SELFIE_BUCKET)
+      .createSignedUrls(paths, SELFIE_URL_TTL);
+    if (error) throw toAttendanceError(error);
+    return Object.fromEntries(
+      data.flatMap((item) => (item.path && item.signedUrl ? [[item.path, item.signedUrl]] : [])),
+    );
   },
 
   journal: async (
@@ -94,6 +169,9 @@ export const attendanceApi = {
         ...toShift(row),
         staffId: row.staff_account_id,
         staffName: row.staff_name,
+        checkInSelfiePath: row.check_in_selfie_path,
+        checkInGeo: toGeo(row.check_in_geo_status, row.check_in_distance_m),
+        checkOutGeo: toGeo(row.check_out_geo_status, row.check_out_distance_m),
       })),
     };
   },
@@ -110,7 +188,9 @@ export const attendanceApi = {
   settings: async (client: Supabase, organizationId: string): Promise<AttendanceSettings> => {
     const { data, error } = await client
       .from("attendance_settings")
-      .select("auto_close_time, repeat_scan_minutes")
+      .select(
+        "auto_close_time, repeat_scan_minutes, selfie_on_check_in, geo_required, geo_radius_m",
+      )
       .eq("organization_id", organizationId)
       .maybeSingle();
     if (error) throw toAttendanceError(error);
@@ -118,6 +198,9 @@ export const attendanceApi = {
     return {
       autoCloseTime: data.auto_close_time.slice(0, 5),
       repeatScanMinutes: data.repeat_scan_minutes,
+      selfieOnCheckIn: data.selfie_on_check_in,
+      geoRequired: data.geo_required,
+      geoRadiusM: data.geo_radius_m,
     };
   },
 
@@ -130,6 +213,9 @@ export const attendanceApi = {
       organization_id: organizationId,
       auto_close_time: settings.autoCloseTime,
       repeat_scan_minutes: settings.repeatScanMinutes,
+      selfie_on_check_in: settings.selfieOnCheckIn,
+      geo_required: settings.geoRequired,
+      geo_radius_m: settings.geoRadiusM,
     });
     if (error) throw toAttendanceError(error);
   },
