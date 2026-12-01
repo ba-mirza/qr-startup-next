@@ -1,6 +1,6 @@
 "use client";
 
-import { Stack, Text, Title } from "@mantine/core";
+import { Stack, Text } from "@mantine/core";
 import { useTranslations } from "next-intl";
 
 import { StaffManager } from "@/features/manage-staff";
@@ -12,14 +12,7 @@ const AttendanceEmployees = ({ organization }: ModulePageProps) => {
 
   return (
     <Stack gap="lg" maw={640}>
-      <div>
-        <Title order={1} size="h2">
-          {t("title")}
-        </Title>
-        <Text c="dimmed" mt={4}>
-          {t("subtitle")}
-        </Text>
-      </div>
+      <Text c="dimmed">{t("subtitle")}</Text>
       <StaffManager
         organizationId={organization.id}
         organizationSlug={organization.slug}

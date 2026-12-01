@@ -41,8 +41,8 @@ export type QrPurposeDefinition = { purpose: string; perPoint: "single" | "many"
 
 export type ModuleDefinition = {
   key: ModuleKey;
-  // Сегменты пунктов меню в кабинете. "home" — главная модуля. Подпись пункта берётся из
-  // messages/<locale>/<module>.json → nav.<segment>.
+  // Разделы модуля — вкладки в шапке модуля в кабинете. "home" — главная модуля.
+  // Подпись вкладки берётся из messages/<locale>/<module>.json → nav.<segment>.
   nav: readonly string[];
   // Страница на каждый сегмент, "home" обязателен.
   pages: { home: ComponentType<ModulePageProps> } & Record<string, ComponentType<ModulePageProps>>;

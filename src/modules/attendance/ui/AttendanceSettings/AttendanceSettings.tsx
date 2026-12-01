@@ -13,7 +13,6 @@ import {
   Switch,
   Text,
   TextInput,
-  Title,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -148,9 +147,6 @@ const AttendanceSettings = ({ organization }: ModulePageProps) => {
 
   return (
     <Stack gap="lg" maw={480}>
-      <Title order={1} size="h2">
-        {t("title")}
-      </Title>
       <Card withBorder radius="lg" padding="lg">
         {isPending && <Loader />}
         {isError && <Alert color="red">{t("errors.unknown")}</Alert>}

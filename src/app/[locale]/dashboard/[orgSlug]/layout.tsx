@@ -10,8 +10,6 @@ import { createServerSupabase } from "@/shared/api/supabase/server";
 import { getServerQueryClient } from "@/shared/lib/query-client";
 import DashboardShell from "@/widgets/DashboardShell";
 
-import { buildModuleNav } from "./module-texts";
-
 type Props = { children: ReactNode; params: Promise<{ locale: string; orgSlug: string }> };
 
 const OrganizationLayout = async ({ children, params }: Props) => {
@@ -41,7 +39,7 @@ const OrganizationLayout = async ({ children, params }: Props) => {
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <DashboardShell slug={orgSlug} email={email} moduleNav={await buildModuleNav()}>
+      <DashboardShell slug={orgSlug} email={email}>
         {children}
       </DashboardShell>
     </HydrationBoundary>

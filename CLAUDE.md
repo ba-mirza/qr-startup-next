@@ -166,13 +166,14 @@ RPC поднимает исключение со snake_case-кодом (`raise e
 | --- | --- |
 | Код | `src/modules/<module>/` — `index.ts`, `api/`, `model/`, `ui/` |
 | Описание модуля | `src/modules/<module>/index.ts` → `ModuleDefinition` (`src/shared/lib/module-contract.ts`) |
-| Тексты | `messages/ru/<module>.json` (`nav.<segment>` — пункты меню, `qr.<purpose>` — виды QR) |
+| Тексты | `messages/ru/<module>.json` (`nav.<segment>` — вкладки модуля, `qr.<purpose>` — виды QR) |
 | Миграции | `supabase/migrations/<timestamp>_<module>_<name>.sql`, таблицы `<module>_*` |
 | Типы БД | `src/shared/api/supabase/schema/<module>.ts` |
 
 `ModuleDefinition`:
 
-- `nav` — сегменты пунктов меню в кабинете (`["home", "items"]`), `"home"` — главная модуля.
+- `nav` — разделы модуля, вкладки в его шапке в кабинете (`["home", "items"]`), `"home"` —
+  главная модуля. В боковом меню модулей нет: они открываются из «Модулей».
 - `pages` — страница на каждый сегмент: `/dashboard/[orgSlug]/<module>/<segment>/...rest`.
   Страница получает `organization` и `rest`. Маршрут уже проверил, что модуль подключён.
 - `staff` — персонал модуля (необязательно): `secret` (`password` | `pin`), `needsPoint`, `page` —
