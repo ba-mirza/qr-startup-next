@@ -10,10 +10,4 @@ export {
   useStaffSignOutMutation,
   useUnlockStaffMutation,
 } from "./api/staff.queries";
-export type {
-  StaffAccount,
-  StaffCreateInput,
-  StaffCredentials,
-  StaffMe,
-  StaffSecretKind,
-} from "./model/types";
+export type { StaffAccount, StaffCreateInput, StaffCredentials, StaffMe } from "./model/types";

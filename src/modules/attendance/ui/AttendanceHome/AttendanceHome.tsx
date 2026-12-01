@@ -14,7 +14,6 @@ import {
   Stack,
   UnstyledButton,
   Text,
-  Title,
   Tooltip,
 } from "@mantine/core";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -81,10 +80,6 @@ const AttendanceHome = ({ organization }: ModulePageProps) => {
 
   return (
     <Stack gap="lg" maw={720}>
-      <Title order={1} size="h2">
-        {t("title")}
-      </Title>
-
       <Group justify="space-between" wrap="nowrap" gap="xs">
         <ActionIcon
           variant="default"

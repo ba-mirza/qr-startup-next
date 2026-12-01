@@ -26,9 +26,10 @@ import {
   useUnlockStaffMutation,
   type StaffAccount,
   type StaffCredentials,
-  type StaffSecretKind,
 } from "@/entities/staff";
 import type { ModuleKey } from "@/shared/config/site";
+import { useOrigin } from "@/shared/lib/use-origin";
+import { StaffSecretKind } from "@/shared/config/staff";
 
 import CredentialsModal from "../CredentialsModal";
 import StaffFormModal from "../StaffFormModal";
@@ -59,7 +60,7 @@ const StaffManager = ({
   const [creating, setCreating] = useState(false);
   const [credentials, setCredentials] = useState<StaffCredentials | null>(null);
 
-  const origin = typeof window === "undefined" ? "" : window.location.origin;
+  const origin = useOrigin();
   const signInLink = `${origin}/s/${organizationSlug}`;
   const pointName = (id: string | null) => points.find((point) => point.id === id)?.name;
   const isLocked = (account: StaffAccount) =>
@@ -162,7 +163,9 @@ const StaffManager = ({
               <Menu.Dropdown>
                 {account.isActive && (
                   <Menu.Item onClick={() => askReset(account)}>
-                    {account.secretKind === "pin" ? t("resetPin") : t("resetPassword")}
+                    {account.secretKind === StaffSecretKind.Pin
+                      ? t("resetPin")
+                      : t("resetPassword")}
                   </Menu.Item>
                 )}
                 {isLocked(account) && (

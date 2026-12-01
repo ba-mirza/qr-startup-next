@@ -1,6 +1,5 @@
 import type { ModuleKey } from "@/shared/config/site";
-
-export type StaffSecretKind = "password" | "pin";
+import type { StaffSecretKind } from "@/shared/config/staff";
 
 // Доступ персонала к модулю: сотрудник, кассир. Пароль или PIN генерирует система.
 export type StaffAccount = {

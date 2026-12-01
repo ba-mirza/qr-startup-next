@@ -6,14 +6,10 @@ import { useTranslations } from "next-intl";
 import { Controller, useForm } from "react-hook-form";
 
 import type { Point } from "@/entities/point";
-import {
-  StaffError,
-  useCreateStaffMutation,
-  type StaffCredentials,
-  type StaffSecretKind,
-} from "@/entities/staff";
+import { StaffError, useCreateStaffMutation, type StaffCredentials } from "@/entities/staff";
 import type { ModuleKey } from "@/shared/config/site";
 import { toLogin } from "@/shared/lib/translit";
+import { StaffSecretKind } from "@/shared/config/staff";
 
 import { staffFormSchema, type StaffFormValues } from "../../model/staff-form.schema";
 

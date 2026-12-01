@@ -13,7 +13,14 @@
     "register": "Начать бесплатно",
     "dashboard": "В кабинет",
     "openMenu": "Открыть меню",
-    "language": "Язык"
+    "language": "Язык",
+    "profile": {
+      "open": "Меню профиля",
+      "dashboard": "Кабинет",
+      "settings": "Настройки профиля",
+      "soon": "Скоро",
+      "signOut": "Выйти"
+    }
   },
   "landing": {
     "hero": {
@@ -196,15 +203,12 @@
   },
   "dashboard": {
     "nav": {
-      "core": "Организация",
       "overview": "Обзор",
       "catalog": "Модули",
-      "modules": "Подключённые модули",
-      "connect": "Подключить",
-      "soon": "скоро",
       "signOut": "Выйти",
       "openMenu": "Меню",
-      "points": "Точки"
+      "points": "Точки",
+      "home": "На главную"
     },
     "overview": {
       "title": "Обзор",
@@ -326,6 +330,10 @@
         "cancel": "Отмена"
       },
       "allIssued": "Все QR для этой точки уже выпущены."
+    },
+    "moduleTabs": {
+      "label": "Разделы модуля",
+      "back": "Все модули"
     }
   },
   "publicQr": {

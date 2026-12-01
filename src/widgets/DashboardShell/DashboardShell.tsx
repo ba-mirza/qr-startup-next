@@ -1,47 +1,37 @@
 "use client";
 
-import {
-  AppShell,
-  Badge,
-  Burger,
-  Group,
-  NavLink,
-  ScrollArea,
-  Text,
-  UnstyledButton,
-} from "@mantine/core";
+import { AppShell, Burger, Group, NavLink, ScrollArea, Text, UnstyledButton } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { LayoutDashboard, Lock, LogOut, MapPin, Puzzle } from "lucide-react";
+import { LayoutDashboard, LogOut, MapPin, Puzzle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
-import { useOrganizationModulesQuery } from "@/entities/module";
 import { useOrganizationQuery } from "@/entities/organization";
 import { useSignOutMutation } from "@/features/auth";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
-import type { ModuleKey } from "@/shared/config/site";
+import { isModuleKey } from "@/shared/config/module-keys";
 import Logo from "@/shared/ui/Logo";
-import ModuleIcon from "@/shared/ui/ModuleIcon";
 
 import styles from "./DashboardShell.module.sass";
 
-export type ModuleNav = Partial<Record<ModuleKey, { segment: string; label: string }[]>>;
+type Props = { slug: string; email: string | null; children: ReactNode };
 
-type Props = { slug: string; email: string | null; moduleNav: ModuleNav; children: ReactNode };
-
-const DashboardShell = ({ slug, email, moduleNav, children }: Props) => {
+// Меню кабинета — только разделы организации. Модули открываются из «Модулей»,
+// внутри модуля его разделы — вкладками (widgets/ModuleTabs).
+const DashboardShell = ({ slug, email, children }: Props) => {
   const t = useTranslations("dashboard.nav");
-  const tModules = useTranslations("landing.modules");
   const pathname = usePathname();
   const router = useRouter();
   const [opened, { toggle, close }] = useDisclosure(false);
   const signOut = useSignOutMutation();
 
   const { data: organization } = useOrganizationQuery(slug);
-  const { data: modules = [] } = useOrganizationModulesQuery(organization?.id ?? "");
 
   const base = `/dashboard/${slug}`;
   const isActive = (href: string) => pathname === href;
+  // Страницы модулей (/dashboard/<org>/<module>/...) относятся к разделу «Модули».
+  const section = pathname.slice(base.length + 1).split("/")[0] ?? "";
+  const inModules = section === "modules" || isModuleKey(section);
 
   const handleSignOut = () =>
     signOut.mutate(undefined, {
@@ -60,21 +50,24 @@ const DashboardShell = ({ slug, email, moduleNav, children }: Props) => {
     >
       <AppShell.Header hiddenFrom="md" className={styles.shell__header}>
         <Group h="100%" px="md" justify="space-between">
-          <Logo />
+          <Link href="/" aria-label={t("home")}>
+            <Logo />
+          </Link>
           <Burger opened={opened} onClick={toggle} size="sm" aria-label={t("openMenu")} />
         </Group>
       </AppShell.Header>
 
       <AppShell.Navbar className={styles.shell__navbar}>
         <div className={styles.shell__brand}>
-          <Logo />
+          <Link href="/" aria-label={t("home")}>
+            <Logo />
+          </Link>
           <Text fw={600} mt="md" truncate>
             {organization?.name}
           </Text>
         </div>
 
         <ScrollArea className={styles.shell__nav}>
-          <Text className={styles.shell__section}>{t("core")}</Text>
           <NavLink
             component={Link}
             href={base}
@@ -96,76 +89,9 @@ const DashboardShell = ({ slug, email, moduleNav, children }: Props) => {
             href={`${base}/modules`}
             label={t("catalog")}
             leftSection={<Puzzle size={18} />}
-            active={isActive(`${base}/modules`)}
+            active={inModules}
             onClick={close}
           />
-
-          <Text className={styles.shell__section}>{t("modules")}</Text>
-          {modules.map((module) => {
-            const href = `${base}/${module.key}`;
-            const right = module.isActive ? undefined : module.isAvailable ? (
-              <Badge size="xs" variant="light">
-                {t("connect")}
-              </Badge>
-            ) : (
-              <Badge size="xs" variant="outline" color="gray">
-                {t("soon")}
-              </Badge>
-            );
-
-            const subItems = module.isActive ? (moduleNav[module.key] ?? []) : [];
-            const insideModule = pathname === href || pathname.startsWith(`${href}/`);
-
-            // Один пункт «home» — модуль без подменю.
-            if (subItems.length <= 1) {
-              return (
-                <NavLink
-                  key={module.key}
-                  component={Link}
-                  href={href}
-                  label={tModules(`${module.key}.title`)}
-                  leftSection={
-                    module.isActive ? (
-                      <ModuleIcon module={module.key} size={18} />
-                    ) : (
-                      <Lock size={16} />
-                    )
-                  }
-                  rightSection={right}
-                  active={insideModule}
-                  className={module.isActive ? undefined : styles["shell__link--locked"]}
-                  onClick={close}
-                />
-              );
-            }
-
-            return (
-              <NavLink
-                key={module.key}
-                label={tModules(`${module.key}.title`)}
-                leftSection={<ModuleIcon module={module.key} size={18} />}
-                defaultOpened={insideModule}
-              >
-                {subItems.map(({ segment, label }) => {
-                  const subHref = segment === "home" ? href : `${href}/${segment}`;
-                  return (
-                    <NavLink
-                      key={segment}
-                      component={Link}
-                      href={subHref}
-                      label={label}
-                      active={
-                        segment === "home"
-                          ? pathname === href
-                          : pathname === subHref || pathname.startsWith(`${subHref}/`)
-                      }
-                      onClick={close}
-                    />
-                  );
-                })}
-              </NavLink>
-            );
-          })}
         </ScrollArea>
 
         <div className={styles.shell__footer}>

@@ -1,0 +1,50 @@
+@use "@/shared/styles/mixins" as *
+
+.tabs
+  margin-bottom: var(--mantine-spacing-lg)
+
+  &__back
+    display: inline-flex
+    align-items: center
+    gap: 2px
+    width: fit-content
+    font-size: 13px
+    color: var(--mantine-color-gray-6)
+
+    @include hover
+      color: var(--mantine-color-brand-6)
+
+  &__icon
+    display: inline-flex
+    align-items: center
+    justify-content: center
+    width: 36px
+    height: 36px
+    border-radius: 10px
+    color: var(--mantine-color-brand-6)
+    background: var(--mantine-color-brand-0)
+
+  // На 360px вкладки прокручиваются вбок, а не переносятся.
+  &__list
+    display: flex
+    gap: 4px
+    overflow-x: auto
+    border-bottom: 1px solid var(--mantine-color-gray-2)
+    scrollbar-width: none
+
+  &__tab
+    flex-shrink: 0
+    padding: 10px 14px
+    margin-bottom: -1px
+    font-size: 15px
+    font-weight: 500
+    color: var(--mantine-color-gray-7)
+    white-space: nowrap
+    border-bottom: 2px solid transparent
+
+    @include hover
+      color: var(--mantine-color-brand-6)
+
+    &--active
+      color: var(--mantine-color-brand-6)
+      border-bottom-color: var(--mantine-color-brand-6)

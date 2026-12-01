@@ -37,6 +37,7 @@ import {
 import { PointFormModal } from "@/features/manage-points";
 import { IssueQrModal, QrSheetModal } from "@/features/manage-qr";
 import ModuleIcon from "@/shared/ui/ModuleIcon";
+import { QrPerPoint } from "@/shared/config/qr";
 
 import styles from "./PointsBoard.module.sass";
 
@@ -63,7 +64,7 @@ const PointsBoard = ({ slug, qrPurposes }: Props) => {
   const purposeOf = (qr: QrCode) =>
     qrPurposes.find((item) => item.module === qr.module && item.purpose === qr.purpose);
   const purposeLabel = (qr: QrCode) => purposeOf(qr)?.label ?? qr.purpose;
-  const isSingle = (qr: QrCode) => purposeOf(qr)?.perPoint === "single";
+  const isSingle = (qr: QrCode) => purposeOf(qr)?.perPoint === QrPerPoint.Single;
 
   // QR «один на точку» с уже активным QR на этой точке второй раз не выпускается.
   const hasActive = (pointQrs: QrCode[], module: string, purpose: string, exceptId?: string) =>
@@ -72,7 +73,8 @@ const PointsBoard = ({ slug, qrPurposes }: Props) => {
     );
   const availablePurposes = (pointQrs: QrCode[]) =>
     activePurposes.filter(
-      (item) => item.perPoint === "many" || !hasActive(pointQrs, item.module, item.purpose),
+      (item) =>
+        item.perPoint === QrPerPoint.Many || !hasActive(pointQrs, item.module, item.purpose),
     );
   const pointName = (id: string | null) => points.find((point) => point.id === id)?.name ?? "";
 

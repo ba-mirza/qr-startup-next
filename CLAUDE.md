@@ -166,13 +166,16 @@ RPC поднимает исключение со snake_case-кодом (`raise e
 | --- | --- |
 | Код | `src/modules/<module>/` — `index.ts`, `api/`, `model/`, `ui/` |
 | Описание модуля | `src/modules/<module>/index.ts` → `ModuleDefinition` (`src/shared/lib/module-contract.ts`) |
-| Тексты | `messages/ru/<module>.json` (`nav.<segment>` — пункты меню, `qr.<purpose>` — виды QR) |
+| Тексты | `messages/ru/<module>.json` (`nav.<segment>` — вкладки модуля, `qr.<purpose>` — виды QR) |
 | Миграции | `supabase/migrations/<timestamp>_<module>_<name>.sql`, таблицы `<module>_*` |
 | Типы БД | `src/shared/api/supabase/schema/<module>.ts` |
 
-`ModuleDefinition`:
+`ModuleDefinition<Segment, Purpose>` — разделы и виды QR берутся из справочников модуля
+(`model/keys.ts`, образец — `attendance`), поэтому опечатка в `nav`, `pages` или `qrPurposes` —
+ошибка компиляции:
 
-- `nav` — сегменты пунктов меню в кабинете (`["home", "items"]`), `"home"` — главная модуля.
+- `nav` — разделы модуля, вкладки в его шапке в кабинете (`["home", "items"]`), `"home"` —
+  главная модуля. В боковом меню модулей нет: они открываются из «Модулей».
 - `pages` — страница на каждый сегмент: `/dashboard/[orgSlug]/<module>/<segment>/...rest`.
   Страница получает `organization` и `rest`. Маршрут уже проверил, что модуль подключён.
 - `staff` — персонал модуля (необязательно): `secret` (`password` | `pin`), `needsPoint`, `page` —
@@ -220,13 +223,20 @@ returning token;
 
 ## Формы
 
-`react-hook-form` + `zodResolver` + поля Mantine (`{...register("x")}`, для составных —
-`Controller`). Схема лежит в `model/` фичи, типы — через `z.infer`. Вместо `watch` —
-`useWatch` (`watch` несовместим с React Compiler).
+`react-hook-form` + `zodResolver` + поля Mantine. `{...register("x")}` — только для текстовых
+полей (`TextInput`, `PasswordInput`, `Textarea`). `Switch`, `Checkbox`, `NumberInput`, `Select`
+и прочие с `checked`/своим `onChange` — через `Controller` (`checked={field.value}`):
+с `register` значение формы и то, что видит пользователь, расходятся. Схема лежит в `model/`
+фичи, типы — через `z.infer`. Вместо `watch` — `useWatch` (`watch` несовместим с React
+Compiler).
 
 ## Соглашения по коду
 
 - TypeScript strict, никаких `any`, `@ts-ignore`, `as unknown as`.
+- Заранее известные ключи (модули, разделы, виды QR, роли, статусы) — справочник `as const`
+  с типом через `ValueOf` (`shared/lib/types.ts`), а не строки в коде:
+  `ModuleKey.Attendance`, `QrPerPoint.Single`, `StaffSecretKind.Pin`. Общие — в
+  `shared/config`, ключи модуля — в `src/modules/<module>/model/keys.ts`.
 - React Compiler включён: `useMemo` / `useCallback` вручную не нужны.
 - Не оставлять `console.log`, закомментированный код и TODO без задачи. Комментарий
   объясняет «почему», а не «что».

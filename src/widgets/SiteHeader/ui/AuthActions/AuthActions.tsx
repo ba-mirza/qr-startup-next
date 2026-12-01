@@ -6,6 +6,8 @@ import { useTranslations } from "next-intl";
 import { useSessionUser } from "@/entities/session";
 import LinkButton from "@/shared/ui/LinkButton";
 
+import ProfileMenu from "../ProfileMenu";
+
 type Props = { stacked?: boolean; onNavigate?: () => void };
 
 const AuthActions = ({ stacked = false, onNavigate }: Props) => {
@@ -23,22 +25,14 @@ const AuthActions = ({ stacked = false, onNavigate }: Props) => {
     );
   }
 
-  if (user) {
-    return (
-      <LinkButton href="/dashboard" fullWidth={fullWidth} onClick={onNavigate}>
-        {t("dashboard")}
-      </LinkButton>
-    );
+  // Анонимная сессия — это вход сотрудника (/s/...), для сайта он гость.
+  if (user && !user.is_anonymous) {
+    return <ProfileMenu email={user.email ?? ""} stacked={stacked} onNavigate={onNavigate} />;
   }
 
   return (
     <Wrapper gap="xs">
-      <LinkButton
-        href="/login"
-        variant="default"
-        fullWidth={fullWidth}
-        onClick={onNavigate}
-      >
+      <LinkButton href="/login" variant="default" fullWidth={fullWidth} onClick={onNavigate}>
         {t("login")}
       </LinkButton>
       <LinkButton href="/register" fullWidth={fullWidth} onClick={onNavigate}>

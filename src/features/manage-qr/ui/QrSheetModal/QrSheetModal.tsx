@@ -8,6 +8,7 @@ import { QRCodeSVG } from "qrcode.react";
 
 import type { QrCode } from "@/entities/qr";
 import { cn } from "@/shared/lib/cn";
+import { useOrigin } from "@/shared/lib/use-origin";
 
 import styles from "./QrSheetModal.module.sass";
 
@@ -41,8 +42,7 @@ const QrSheetModal = ({ qr, pointName, purposeLabel, onClose }: Props) => {
   const t = useTranslations("dashboard.qr");
   const clipboard = useClipboard({ timeout: 2000 });
 
-  // В кабинете модалка открывается только в браузере; на сервере origin пустой.
-  const origin = typeof window === "undefined" ? "" : window.location.origin;
+  const origin = useOrigin();
   const url = qr ? `${origin}/q/${qr.token}` : "";
 
   return (

@@ -13,7 +13,6 @@ import {
   Switch,
   Text,
   TextInput,
-  Title,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -102,15 +101,36 @@ const SettingsForm = ({ organizationId, initial }: FormProps) => {
             {t("premiumHint")}
           </Text>
         </Group>
-        <Switch
-          label={t("selfieOnCheckIn")}
-          description={t("selfieOnCheckInHint")}
-          {...register("selfieOnCheckIn")}
+        {/* Controller, а не register: у Switch состояние — checked, а не value. */}
+        <Controller
+          control={control}
+          name="selfieOnCheckIn"
+          render={({ field }) => (
+            <Switch
+              label={t("selfieOnCheckIn")}
+              description={t("selfieOnCheckInHint")}
+              checked={field.value}
+              onChange={(event) => field.onChange(event.currentTarget.checked)}
+              onBlur={field.onBlur}
+              name={field.name}
+              ref={field.ref}
+            />
+          )}
         />
-        <Switch
-          label={t("geoRequired")}
-          description={t("geoRequiredHint")}
-          {...register("geoRequired")}
+        <Controller
+          control={control}
+          name="geoRequired"
+          render={({ field }) => (
+            <Switch
+              label={t("geoRequired")}
+              description={t("geoRequiredHint")}
+              checked={field.value}
+              onChange={(event) => field.onChange(event.currentTarget.checked)}
+              onBlur={field.onBlur}
+              name={field.name}
+              ref={field.ref}
+            />
+          )}
         />
         {geoRequired && (
           <Controller
@@ -148,9 +168,6 @@ const AttendanceSettings = ({ organization }: ModulePageProps) => {
 
   return (
     <Stack gap="lg" maw={480}>
-      <Title order={1} size="h2">
-        {t("title")}
-      </Title>
       <Card withBorder radius="lg" padding="lg">
         {isPending && <Loader />}
         {isError && <Alert color="red">{t("errors.unknown")}</Alert>}
