@@ -8,6 +8,13 @@ export const attendanceSettingsSchema = z.object({
     .int("minutesRange")
     .min(0, "minutesRange")
     .max(120, "minutesRange"),
+  selfieOnCheckIn: z.boolean(),
+  geoRequired: z.boolean(),
+  geoRadiusM: z
+    .number("radiusRange")
+    .int("radiusRange")
+    .min(50, "radiusRange")
+    .max(1000, "radiusRange"),
 });
 
 export type AttendanceSettingsValues = z.infer<typeof attendanceSettingsSchema>;

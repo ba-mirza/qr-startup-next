@@ -19,6 +19,15 @@ export const useAttendanceJournalQuery = (organizationId: string, day: string | 
     ...queryCacheConfig.live,
   });
 
+// Ссылки на фото живут дольше кэша справочников (см. SELFIE_URL_TTL), поэтому не истекают на экране.
+export const useSelfieUrlsQuery = (paths: string[]) =>
+  useQuery({
+    queryKey: attendanceQueryKeys.selfies(paths),
+    queryFn: () => attendanceApi.selfieUrls(getSupabase(), paths),
+    enabled: paths.length > 0,
+    ...queryCacheConfig.staticData,
+  });
+
 export const useAttendanceSettingsQuery = (organizationId: string) =>
   useQuery({
     queryKey: attendanceQueryKeys.settings(organizationId),
