@@ -3,11 +3,11 @@ import { ArrowRight, CheckCircle2, QrCode } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import LinkButton from "@/shared/ui/LinkButton";
+import { moduleKeys } from "@/shared/config/site";
 
 import styles from "./Hero.module.sass";
 
 const POINTS = ["anyBusiness", "trial", "noHardware"] as const;
-const PREVIEW_MODULES = ["attendance", "feedback", "menu", "bonus"] as const;
 
 const Hero = () => {
   const t = useTranslations("landing.hero");
@@ -50,10 +50,12 @@ const Hero = () => {
         <div className={styles.hero__preview} aria-hidden>
           <div className={styles.hero__window}>
             <div className={styles.hero__sidebar}>
-              {PREVIEW_MODULES.map((key, index) => (
+              {moduleKeys.map((key, index) => (
                 <span
                   key={key}
-                  className={index === 0 ? styles["hero__nav-item--active"] : styles["hero__nav-item"]}
+                  className={
+                    index === 0 ? styles["hero__nav-item--active"] : styles["hero__nav-item"]
+                  }
                 >
                   {tModules(`${key}.title`)}
                 </span>

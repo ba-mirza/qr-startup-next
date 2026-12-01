@@ -10,6 +10,7 @@ import type { Point } from "@/entities/point";
 import { QrError, useIssueQrMutation, type QrPurposeOption } from "@/entities/qr";
 import type { ModuleKey } from "@/shared/config/site";
 import LinkButton from "@/shared/ui/LinkButton";
+import { QrPerPoint } from "@/shared/config/qr";
 
 import { issueQrSchema, toOptionValue, type IssueQrValues } from "../../model/issue-qr.schema";
 
@@ -49,7 +50,7 @@ const IssueQrModal = ({ organizationId, slug, point, purposes, opened, onClose }
   const selected = purposes.find(
     (item) => toOptionValue(item.module, item.purpose) === selectedOption,
   );
-  const withLabel = selected?.perPoint !== "single";
+  const withLabel = selected?.perPoint !== QrPerPoint.Single;
 
   const fieldError = (message?: string) => message && t(`errors.${message as FieldErrorKey}`);
 

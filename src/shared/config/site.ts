@@ -1,3 +1,5 @@
+import type { ValueOf } from "@/shared/lib/types";
+
 // Якоря разделов лендинга: общие для шапки, подвала и самих разделов.
 export const landingSections = {
   modules: "modules",
@@ -8,8 +10,17 @@ export const landingSections = {
 
 export type LandingSection = keyof typeof landingSections;
 
-export const moduleKeys = ["attendance", "feedback", "menu", "bonus"] as const;
-export type ModuleKey = (typeof moduleKeys)[number];
+// Ключи модулей. Совпадают с modules.key в миграции ядра.
+export const ModuleKey = {
+  Attendance: "attendance",
+  Feedback: "feedback",
+  Menu: "menu",
+  Bonus: "bonus",
+} as const;
+
+export type ModuleKey = ValueOf<typeof ModuleKey>;
+
+export const moduleKeys: readonly ModuleKey[] = Object.values(ModuleKey);
 
 // Совпадает с modules.is_available в миграции ядра.
-export const availableModules: readonly ModuleKey[] = ["attendance"];
+export const availableModules: readonly ModuleKey[] = [ModuleKey.Attendance];

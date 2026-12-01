@@ -1,6 +1,8 @@
 import type { ComponentType } from "react";
 
+import type { QrPerPoint } from "@/shared/config/qr";
 import type { ModuleKey } from "@/shared/config/site";
+import type { StaffSecretKind } from "@/shared/config/staff";
 
 // Контракт между ядром и модулем. Модуль описывает себя объектом ModuleDefinition в
 // src/modules/<module>/index.ts, ядро (src/app) подключает его через реестр src/modules.
@@ -29,26 +31,33 @@ export type ModuleStaffPageProps = {
 // Персонал модуля: владелец создаёт доступы в кабинете, человек входит на /s/[orgSlug].
 export type ModuleStaffDefinition = {
   // Сотрудник — пароль, касса — PIN (короче, удобно перевыпускать при смене кассира).
-  secret: "password" | "pin";
+  secret: StaffSecretKind;
   // Доступ привязан к точке (касса) или работает на любой (сотрудник).
   needsPoint: boolean;
   page: ComponentType<ModuleStaffPageProps>;
 };
 
-// single — на точке один такой QR (отметка сотрудников): без подписи, с перевыпуском.
-// many — сколько угодно QR с подписями (столы в меню).
-export type QrPurposeDefinition = { purpose: string; perPoint: "single" | "many" };
+export type QrPurposeDefinition<Purpose extends string = string> = {
+  purpose: Purpose;
+  perPoint: QrPerPoint;
+};
 
-export type ModuleDefinition = {
+// Главная модуля: /dashboard/[orgSlug]/[module] без сегмента. Есть у каждого модуля.
+export const HOME_SEGMENT = "home";
+export type HomeSegment = typeof HOME_SEGMENT;
+
+// Segment и Purpose — ключи из справочников модуля (as const), а не произвольные строки:
+// опечатка в nav, pages или qrPurposes — ошибка компиляции.
+export type ModuleDefinition<Segment extends string = string, Purpose extends string = string> = {
   key: ModuleKey;
-  // Разделы модуля — вкладки в шапке модуля в кабинете. "home" — главная модуля.
-  // Подпись вкладки берётся из messages/<locale>/<module>.json → nav.<segment>.
-  nav: readonly string[];
-  // Страница на каждый сегмент, "home" обязателен.
-  pages: { home: ComponentType<ModulePageProps> } & Record<string, ComponentType<ModulePageProps>>;
+  // Разделы модуля — вкладки в шапке модуля в кабинете. Подпись вкладки берётся из
+  // messages/<locale>/<module>.json → nav.<segment>.
+  nav: readonly (HomeSegment | Segment)[];
+  // Страница на каждый раздел, главная обязательна.
+  pages: Record<HomeSegment | Segment, ComponentType<ModulePageProps>>;
   // Виды QR модуля (qr_codes.purpose), которые владелец выпускает на экране «Точки».
   // Подпись — из messages/<locale>/<module>.json → qr.<purpose>.
-  qrPurposes: readonly QrPurposeDefinition[];
+  qrPurposes: readonly QrPurposeDefinition<Purpose>[];
   // Персонал модуля, если модуль с ним работает.
   staff?: ModuleStaffDefinition;
   // Гостевая страница по QR, если модуль работает с анонимами.

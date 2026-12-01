@@ -7,6 +7,7 @@ import { createServerSupabase } from "@/shared/api/supabase/server";
 import { isModuleKey } from "@/shared/config/module-keys";
 import { getServerQueryClient } from "@/shared/lib/query-client";
 import ModuleLocked from "@/widgets/ModuleLocked";
+import { HOME_SEGMENT } from "@/shared/lib/module-contract";
 
 type Props = {
   params: Promise<{ orgSlug: string; module: string; path?: string[] }>;
@@ -38,7 +39,7 @@ const ModulePage = async ({ params }: Props) => {
   const definition = moduleRegistry[module];
   if (!definition) return <ModuleLocked slug={orgSlug} module={module} reason="notImplemented" />;
 
-  const [segment = "home", ...rest] = path;
+  const [segment = HOME_SEGMENT, ...rest] = path;
   const Page = definition.pages[segment];
   if (!Page) notFound();
 

@@ -1,3 +1,4 @@
+import type { QrPerPoint } from "@/shared/config/qr";
 import type { ModuleKey } from "@/shared/config/site";
 
 export type QrCode = {
@@ -23,7 +24,7 @@ export type QrPurposeOption = {
   module: ModuleKey;
   purpose: string;
   label: string;
-  perPoint: "single" | "many";
+  perPoint: QrPerPoint;
 };
 
 export type ResolvedQr = { module: ModuleKey; purpose: string };

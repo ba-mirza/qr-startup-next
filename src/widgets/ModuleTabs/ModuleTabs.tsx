@@ -8,6 +8,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 import type { ModuleKey } from "@/shared/config/site";
 import { cn } from "@/shared/lib/cn";
 import ModuleIcon from "@/shared/ui/ModuleIcon";
+import { HOME_SEGMENT } from "@/shared/lib/module-contract";
 
 import styles from "./ModuleTabs.module.sass";
 
@@ -23,7 +24,7 @@ const ModuleTabs = ({ slug, module, tabs }: Props) => {
   const base = `/dashboard/${slug}/${module}`;
 
   const isActive = (segment: string) => {
-    if (segment === "home") return pathname === base;
+    if (segment === HOME_SEGMENT) return pathname === base;
     const href = `${base}/${segment}`;
     return pathname === href || pathname.startsWith(`${href}/`);
   };
@@ -49,7 +50,7 @@ const ModuleTabs = ({ slug, module, tabs }: Props) => {
           {tabs.map(({ segment, label }) => (
             <Link
               key={segment}
-              href={segment === "home" ? base : `${base}/${segment}`}
+              href={segment === HOME_SEGMENT ? base : `${base}/${segment}`}
               className={cn(styles.tabs__tab, isActive(segment) && styles["tabs__tab--active"])}
               aria-current={isActive(segment) ? "page" : undefined}
             >

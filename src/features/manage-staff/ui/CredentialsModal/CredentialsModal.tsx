@@ -4,8 +4,9 @@ import { Alert, Button, CopyButton, Group, Modal, Stack, Text } from "@mantine/c
 import { Check, Copy } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import type { StaffCredentials, StaffSecretKind } from "@/entities/staff";
+import type { StaffCredentials } from "@/entities/staff";
 import { useOrigin } from "@/shared/lib/use-origin";
+import { StaffSecretKind } from "@/shared/config/staff";
 
 import styles from "./CredentialsModal.module.sass";
 
@@ -27,7 +28,8 @@ const CredentialsModal = ({ credentials, secretKind, organizationSlug, onClose }
         { label: t("credentials.link"), value: link },
         { label: t("credentials.login"), value: credentials.login },
         {
-          label: secretKind === "pin" ? t("credentials.pin") : t("credentials.password"),
+          label:
+            secretKind === StaffSecretKind.Pin ? t("credentials.pin") : t("credentials.password"),
           value: credentials.secret,
         },
       ]
@@ -43,7 +45,9 @@ const CredentialsModal = ({ credentials, secretKind, organizationSlug, onClose }
     >
       <Stack gap="md">
         <Alert color="yellow">
-          {secretKind === "pin" ? t("credentials.warningPin") : t("credentials.warning")}
+          {secretKind === StaffSecretKind.Pin
+            ? t("credentials.warningPin")
+            : t("credentials.warning")}
         </Alert>
         {rows.map((row) => (
           <Group key={row.label} justify="space-between" wrap="nowrap" className={styles.row}>
