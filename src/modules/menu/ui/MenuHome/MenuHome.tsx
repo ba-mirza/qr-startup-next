@@ -1,4 +1,5 @@
 "use client";
+import { MenuActionKind } from "../../model/keys";
 import {
   ActionIcon,
   Alert,
@@ -24,7 +25,9 @@ import CategoryForm from "../CategoryForm";
 import ItemForm from "../ItemForm";
 import styles from "./MenuHome.module.sass";
 
-type Editing = { kind: "item"; value?: MenuItem } | { kind: "category"; value?: MenuCategory };
+type Editing =
+  | { kind: typeof MenuActionKind.Item; value?: MenuItem }
+  | { kind: typeof MenuActionKind.Category; value?: MenuCategory };
 
 const MenuHome = ({ organization }: ModulePageProps) => {
   const org = organization.id;
@@ -34,7 +37,11 @@ const MenuHome = ({ organization }: ModulePageProps) => {
   const remove = useEdit(org);
   const [editing, setEditing] = useState<Editing | null>(null);
   const close = () => setEditing(null);
-  const confirmDelete = (kind: "deleteCategory" | "deleteItem", id: string, name: string) =>
+  const confirmDelete = (
+    kind: typeof MenuActionKind.DeleteCategory | typeof MenuActionKind.DeleteItem,
+    id: string,
+    name: string,
+  ) =>
     modals.openConfirmModal({
       title: t("editor.deleteTitle", { name }),
       labels: { confirm: t("editor.delete"), cancel: t("editor.cancel") },
@@ -67,12 +74,14 @@ const MenuHome = ({ organization }: ModulePageProps) => {
         <ActionIcon
           variant="subtle"
           color="red"
-          disabled={entry.kind === "category" && Boolean(entry.value?.items.length)}
+          disabled={entry.kind === MenuActionKind.Category && Boolean(entry.value?.items.length)}
           loading={remove.isPending && remove.variables?.id === value.id}
           aria-label={t("editor.deleteTitle", { name: value.name })}
           onClick={() =>
             confirmDelete(
-              entry.kind === "category" ? "deleteCategory" : "deleteItem",
+              entry.kind === MenuActionKind.Category
+                ? MenuActionKind.DeleteCategory
+                : MenuActionKind.DeleteItem,
               value.id,
               value.name,
             )
@@ -85,10 +94,7 @@ const MenuHome = ({ organization }: ModulePageProps) => {
   };
   return (
     <Stack className={styles.editor}>
-      <Group justify="space-between">
-        <Title order={1} size="h2">
-          {t("home.title")}
-        </Title>
+      <Group justify="flex-end">
         <LinkButton
           href={`/dashboard/${organization.slug}/points`}
           variant="light"
@@ -105,7 +111,7 @@ const MenuHome = ({ organization }: ModulePageProps) => {
             <Title order={2} size="h4">
               {c.name}
             </Title>
-            {actions({ kind: "category", value: c })}
+            {actions({ kind: MenuActionKind.Category, value: c })}
           </Group>
           {!c.items.length && (
             <Text c="dimmed" size="sm" mt="xs">
@@ -121,16 +127,19 @@ const MenuHome = ({ organization }: ModulePageProps) => {
                 </Text>
                 {!i.isAvailable && <Badge color="gray">{t("editor.hidden")}</Badge>}
               </div>
-              {actions({ kind: "item", value: i })}
+              {actions({ kind: MenuActionKind.Item, value: i })}
             </Group>
           ))}
         </Card>
       ))}
       <Group className={styles.editor__actions}>
-        <Button variant="light" onClick={() => setEditing({ kind: "category" })}>
+        <Button variant="light" onClick={() => setEditing({ kind: MenuActionKind.Category })}>
           {t("editor.addCategory")}
         </Button>
-        <Button disabled={!categories.length} onClick={() => setEditing({ kind: "item" })}>
+        <Button
+          disabled={!categories.length}
+          onClick={() => setEditing({ kind: MenuActionKind.Item })}
+        >
           {t("editor.addItem")}
         </Button>
       </Group>
@@ -141,13 +150,13 @@ const MenuHome = ({ organization }: ModulePageProps) => {
         title={
           editing?.value
             ? t("editor.editName", { name: editing.value.name })
-            : t(editing?.kind === "item" ? "editor.addItem" : "editor.addCategory")
+            : t(editing?.kind === MenuActionKind.Item ? "editor.addItem" : "editor.addCategory")
         }
       >
-        {editing?.kind === "category" && (
+        {editing?.kind === MenuActionKind.Category && (
           <CategoryForm org={org} category={editing.value} onSaved={close} />
         )}
-        {editing?.kind === "item" && (
+        {editing?.kind === MenuActionKind.Item && (
           <ItemForm org={org} categories={categories} item={editing.value} onSaved={close} />
         )}
       </Modal>

@@ -1,5 +1,5 @@
 "use client";
-import { Alert, Button, Card, Loader, Stack, Text, Title } from "@mantine/core";
+import { Alert, Button, Card, Loader, Stack, Text } from "@mantine/core";
 import { useFormatter, useTranslations } from "next-intl";
 import type { ModulePageProps } from "@/shared/lib/module-contract";
 import { errorKey } from "../../api/menu";
@@ -22,9 +22,6 @@ const MenuCalls = ({ organization }: ModulePageProps) => {
     );
   return (
     <Stack>
-      <Title order={1} size="h2">
-        {t("calls.title")}
-      </Title>
       {close.isError && <Alert color="red">{t(`errors.${errorKey(close.error)}`)}</Alert>}
       {calls.data.length === 0 && <Text c="dimmed">{t("calls.empty")}</Text>}
       <Stack component="ul" className={styles.calls}>

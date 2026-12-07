@@ -10,8 +10,8 @@ import MenuCalls from "./MenuCalls";
 import MenuPublic from "./MenuPublic";
 
 export const MenuCatalogPage = async (props: ModulePageProps) => {
-  const cache = getServerQueryClient(),
-    org = props.organization.id;
+  const cache = getServerQueryClient();
+  const org = props.organization.id;
   const client = await createServerSupabase();
   await cache.prefetchQuery({
     queryKey: menuKeys.catalog(org),
@@ -24,8 +24,8 @@ export const MenuCatalogPage = async (props: ModulePageProps) => {
   );
 };
 export const MenuCallsPage = async (props: ModulePageProps) => {
-  const cache = getServerQueryClient(),
-    org = props.organization.id;
+  const cache = getServerQueryClient();
+  const org = props.organization.id;
   const client = await createServerSupabase();
   await cache.prefetchQuery({
     queryKey: menuKeys.calls(org),

@@ -1,4 +1,5 @@
 "use client";
+import { MenuActionKind } from "../../model/keys";
 import { Alert, Button, Stack, TextInput } from "@mantine/core";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -29,7 +30,10 @@ const CategoryForm = ({
   return (
     <form
       onSubmit={handleSubmit((values) =>
-        save.mutate({ kind: "category", id: category?.id, values }, { onSuccess: onSaved }),
+        save.mutate(
+          { kind: MenuActionKind.Category, id: category?.id, values },
+          { onSuccess: onSaved },
+        ),
       )}
     >
       <Stack>

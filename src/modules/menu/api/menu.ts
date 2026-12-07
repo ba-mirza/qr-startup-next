@@ -1,3 +1,4 @@
+import { MenuActionKind } from "../model/keys";
 import type { Supabase } from "@/shared/api/supabase";
 import type { CategoryValues, ItemValues } from "../model/editor.schema";
 
@@ -21,9 +22,9 @@ const check = (error: { code: string; message: string } | null) => {
 export const errorKey = (error: Error | null) =>
   error instanceof MenuError ? error.key : "unknown";
 export type EditorAction =
-  | { kind: "category"; id?: string; values: CategoryValues }
-  | { kind: "item"; id?: string; values: ItemValues }
-  | { kind: "deleteCategory" | "deleteItem"; id: string };
+  | { kind: typeof MenuActionKind.Category; id?: string; values: CategoryValues }
+  | { kind: typeof MenuActionKind.Item; id?: string; values: ItemValues }
+  | { kind: typeof MenuActionKind.DeleteCategory | typeof MenuActionKind.DeleteItem; id: string };
 
 export const menuApi = {
   catalog: async (client: Supabase, org: string) => {
@@ -50,13 +51,13 @@ export const menuApi = {
     const cats = client.from("menu_categories");
     const dishes = client.from("menu_items");
     switch (action.kind) {
-      case "category": {
+      case MenuActionKind.Category: {
         const query = action.id
           ? cats.update(action.values).eq("id", action.id).eq("organization_id", org)
           : cats.insert({ ...action.values, organization_id: org });
         return check((await query.select("id").single()).error);
       }
-      case "item": {
+      case MenuActionKind.Item: {
         const { name, price, categoryId, isAvailable } = action.values;
         const row = { name, price, category_id: categoryId, is_available: isAvailable };
         const query = action.id
@@ -64,12 +65,12 @@ export const menuApi = {
           : dishes.insert({ ...row, organization_id: org });
         return check((await query.select("id").single()).error);
       }
-      case "deleteCategory":
+      case MenuActionKind.DeleteCategory:
         return check(
           (await cats.delete().eq("organization_id", org).eq("id", action.id).select("id").single())
             .error,
         );
-      case "deleteItem":
+      case MenuActionKind.DeleteItem:
         return check(
           (
             await dishes
