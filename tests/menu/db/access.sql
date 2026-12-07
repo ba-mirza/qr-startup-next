@@ -26,7 +26,7 @@ end $$;
 insert into public.qr_codes (organization_id, point_id, module, purpose, label)
 values (:'org', :'point', 'menu', 'table', 'Стол 1') returning token \gset
 set role anon;
-select public.resolve_qr(:'token') = '{"module":"menu","purpose":"table"}'::jsonb as valid \gset
+select public.resolve_qr(:'token') @> '{"module":"menu","purpose":"table"}'::jsonb as valid \gset
 \if :valid
 \echo OK: QR стола доступен до заполнения меню
 \else
@@ -34,6 +34,17 @@ do $$ begin raise exception 'resolve_qr не вернул меню стола'; 
 \endif
 
 reset role;
+-- Имитируем добавление поля в контракт ядра на время одной транзакции.
+begin;
+alter function public.resolve_qr(text) rename to resolve_qr_original;
+create function public.resolve_qr(p_token text) returns jsonb
+language sql stable set search_path = '' as $$
+  select public.resolve_qr_original(p_token) || jsonb_build_object('version', 2)
+$$;
+set local role anon;
+select public.menu_open_menu(:'token');
+rollback;
+
 update public.qr_codes set is_active = false where token = :'token';
 select set_config('menu.test_token', :'token', false);
 set role anon;
