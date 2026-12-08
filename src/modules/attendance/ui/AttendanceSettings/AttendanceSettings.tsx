@@ -104,21 +104,6 @@ const SettingsForm = ({ organizationId, initial }: FormProps) => {
         {/* Controller, а не register: у Switch состояние — checked, а не value. */}
         <Controller
           control={control}
-          name="selfieOnCheckIn"
-          render={({ field }) => (
-            <Switch
-              label={t("selfieOnCheckIn")}
-              description={t("selfieOnCheckInHint")}
-              checked={field.value}
-              onChange={(event) => field.onChange(event.currentTarget.checked)}
-              onBlur={field.onBlur}
-              name={field.name}
-              ref={field.ref}
-            />
-          )}
-        />
-        <Controller
-          control={control}
           name="geoRequired"
           render={({ field }) => (
             <Switch
