@@ -30,6 +30,7 @@ export type StaffErrorKey =
   | "invalidLogin"
   | "invalidPoint"
   | "loginTaken"
+  | "limitReached"
   | "unknown";
 
 const STAFF_ERRORS: Record<string, StaffErrorKey> = {
@@ -39,6 +40,7 @@ const STAFF_ERRORS: Record<string, StaffErrorKey> = {
   invalid_login: "invalidLogin",
   invalid_point: "invalidPoint",
   login_taken: "loginTaken",
+  limit_reached: "limitReached",
 };
 
 export class StaffError extends Error {

@@ -2,7 +2,7 @@
 
 import { AppShell, Burger, Group, NavLink, ScrollArea, Text, UnstyledButton } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { LayoutDashboard, LogOut, MapPin, Puzzle } from "lucide-react";
+import { CreditCard, LayoutDashboard, LogOut, MapPin, Puzzle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
@@ -90,6 +90,14 @@ const DashboardShell = ({ slug, email, children }: Props) => {
             label={t("catalog")}
             leftSection={<Puzzle size={18} />}
             active={inModules}
+            onClick={close}
+          />
+          <NavLink
+            component={Link}
+            href={`${base}/billing`}
+            label={t("billing")}
+            leftSection={<CreditCard size={18} />}
+            active={isActive(`${base}/billing`)}
             onClick={close}
           />
         </ScrollArea>

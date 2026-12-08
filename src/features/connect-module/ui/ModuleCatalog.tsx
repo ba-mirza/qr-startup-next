@@ -72,9 +72,16 @@ const ModuleCatalog = ({ slug }: { slug: string }) => {
         </Button>
       );
     }
+    if (module.isAvailable) {
+      return (
+        <LinkButton href={`/dashboard/${slug}/billing`} fullWidth>
+          {t("subscribe")}
+        </LinkButton>
+      );
+    }
     return (
       <Button fullWidth variant="default" disabled>
-        {module.isAvailable ? t("paymentSoon") : t("soon")}
+        {t("soon")}
       </Button>
     );
   };
