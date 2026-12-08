@@ -69,6 +69,13 @@ export type MenuTables = {
 };
 type Token = { p_token: string };
 export type MenuFunctions = {
+  menu_import_items: {
+    Args: {
+      p_org: string;
+      p_rows: { category: string; name: string; price: number; available: boolean }[];
+    };
+    Returns: number;
+  };
   menu_open_menu: {
     Args: Token;
     Returns: {

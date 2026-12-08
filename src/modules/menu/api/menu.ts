@@ -1,3 +1,4 @@
+import type { ImportRow } from "../model/import-menu";
 import { MenuActionKind } from "../model/keys";
 import type { Supabase } from "@/shared/api/supabase";
 import type { CategoryValues, ItemValues } from "../model/editor.schema";
@@ -27,6 +28,12 @@ export type EditorAction =
   | { kind: typeof MenuActionKind.DeleteCategory | typeof MenuActionKind.DeleteItem; id: string };
 
 export const menuApi = {
+  importItems: async (client: Supabase, org: string, rows: ImportRow[]) => {
+    const { data, error } = await client.rpc("menu_import_items", { p_org: org, p_rows: rows });
+    check(error);
+    if (data === null) throw new MenuError("unknown");
+    return data;
+  },
   catalog: async (client: Supabase, org: string) => {
     const { data, error } = await client
       .from("menu_categories")
