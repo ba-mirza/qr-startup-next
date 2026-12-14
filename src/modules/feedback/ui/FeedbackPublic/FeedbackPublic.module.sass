@@ -1,0 +1,28 @@
+.survey
+  overflow-wrap: anywhere
+
+  &__question
+    line-height: 1.35
+
+  &__option
+    padding: var(--mantine-spacing-sm) var(--mantine-spacing-md)
+    border-radius: var(--mantine-radius-md)
+
+    &[data-checked]
+      border-color: var(--mantine-color-brand-6)
+
+  &__optionLabel
+    flex: 1
+
+  // Кнопка отправки — в зоне большого пальца, всегда видна при прокрутке длинного опроса.
+  &__submit
+    position: sticky
+    bottom: 0
+    padding-block: var(--mantine-spacing-sm)
+    background: var(--mantine-color-body)
+
+  &__done
+    text-align: center
+
+  &__doneIcon
+    color: var(--mantine-color-green-6)

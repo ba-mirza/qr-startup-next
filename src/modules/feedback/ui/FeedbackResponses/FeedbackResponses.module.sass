@@ -1,0 +1,15 @@
+@use "@/shared/styles/variables" as *
+@use "@/shared/styles/mixins" as *
+
+.responses
+  &__card--resolved
+    opacity: 0.7
+
+  &__comment
+    overflow-wrap: anywhere
+    white-space: pre-line
+
+  &__switch
+    align-self: end
+    @include from($bp-xs)
+      padding-bottom: var(--mantine-spacing-xs)
