@@ -23,4 +23,8 @@ export type ModuleKey = ValueOf<typeof ModuleKey>;
 export const moduleKeys: readonly ModuleKey[] = Object.values(ModuleKey);
 
 // Совпадает с modules.is_available в миграции ядра.
-export const availableModules: readonly ModuleKey[] = [ModuleKey.Attendance, ModuleKey.Menu];
+export const availableModules: readonly ModuleKey[] = [
+  ModuleKey.Attendance,
+  ModuleKey.Feedback,
+  ModuleKey.Menu,
+];
