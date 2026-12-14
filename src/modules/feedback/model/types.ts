@@ -38,6 +38,8 @@ export type FeedbackStatsRow = {
 };
 
 export type FeedbackStats = {
+  // Разрез, по которому посчитаны rows: пока грузится новый, на экране ещё старые строки.
+  group: StatsGroup;
   timezone: string;
   responses: number;
   questions: FeedbackStatsQuestion[];

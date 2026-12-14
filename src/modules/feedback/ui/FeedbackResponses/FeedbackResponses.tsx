@@ -13,10 +13,12 @@ import {
   Switch,
   Text,
 } from "@mantine/core";
+
 import { Check, RotateCcw } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 
+import { cn } from "@/shared/lib/cn";
 import type { ModulePageProps } from "@/shared/lib/module-contract";
 
 import { feedbackErrorKey } from "../../api/feedback";
@@ -26,6 +28,7 @@ import {
   useSetResolvedMutation,
 } from "../../api/feedback.queries";
 import { DEFAULT_RESPONSES_FILTER } from "../../model/filters";
+import { LOW_RATING } from "../../model/format";
 import { QuestionKind } from "../../model/keys";
 import type {
   FeedbackAnswer,
@@ -69,7 +72,11 @@ const FeedbackResponses = ({ organization }: ModulePageProps) => {
     <Card
       key={response.id}
       withBorder
-      className={response.isResolved ? styles["responses__card--resolved"] : undefined}
+      className={cn(
+        response.isResolved && styles["responses__card--resolved"],
+        response.answers.some((answer) => answer.rating !== null && answer.rating <= LOW_RATING) &&
+          styles["responses__card--low"],
+      )}
     >
       <Stack gap="sm">
         <Group justify="space-between" align="flex-start" gap="xs">

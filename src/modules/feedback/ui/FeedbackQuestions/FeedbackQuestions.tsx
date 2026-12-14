@@ -181,6 +181,7 @@ const FeedbackQuestions = ({ organization }: ModulePageProps) => {
                   </ActionIcon>
                   <ActionIcon
                     variant="subtle"
+                    color="gray"
                     aria-label={t("questions.edit")}
                     onClick={() => setEditing(question)}
                   >

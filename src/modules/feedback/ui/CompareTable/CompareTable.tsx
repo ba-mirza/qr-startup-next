@@ -5,6 +5,7 @@ import { useFormatter, useTranslations } from "next-intl";
 
 import { QuestionKind, StatsGroup } from "../../model/keys";
 import type { FeedbackStats } from "../../model/types";
+import { AVERAGE_FORMAT } from "../../model/format";
 import styles from "./CompareTable.module.sass";
 
 type Props = {
@@ -22,7 +23,7 @@ const CompareTable = ({ stats, group, onGroupChange }: Props) => {
   const columns = stats.questions.filter((question) => question.kind !== QuestionKind.Text);
 
   const rowTitle = (title: string | null, key: string) => {
-    if (group !== StatsGroup.Day) return title || "—";
+    if (stats.group !== StatsGroup.Day) return title || "—";
     return format.dateTime(new Date(`${key}T12:00:00Z`), {
       day: "numeric",
       month: "short",
@@ -55,7 +56,7 @@ const CompareTable = ({ stats, group, onGroupChange }: Props) => {
           <Table striped highlightOnHover>
             <Table.Thead>
               <Table.Tr>
-                <Table.Th>{t(`columns.${group}`)}</Table.Th>
+                <Table.Th>{t(`columns.${stats.group}`)}</Table.Th>
                 <Table.Th className={styles.compare__number}>{t("columns.responses")}</Table.Th>
                 {columns.map((question) => (
                   <Table.Th key={question.id} className={styles.compare__question}>
@@ -68,7 +69,9 @@ const CompareTable = ({ stats, group, onGroupChange }: Props) => {
               {stats.rows.map((row) => (
                 <Table.Tr key={row.key}>
                   <Table.Td>
-                    <Text size="sm">{rowTitle(row.title, row.key)}</Text>
+                    <Text size="sm" className={styles.compare__title}>
+                      {rowTitle(row.title, row.key)}
+                    </Text>
                     {row.subtitle && (
                       <Text size="xs" c="dimmed">
                         {row.subtitle}
@@ -89,7 +92,7 @@ const CompareTable = ({ stats, group, onGroupChange }: Props) => {
                       <Table.Td key={question.id} className={styles.compare__number}>
                         <Text size="sm">
                           {question.kind === QuestionKind.Rating
-                            ? format.number(metric.value, { maximumFractionDigits: 2 })
+                            ? format.number(metric.value, AVERAGE_FORMAT)
                             : format.number(metric.value, {
                                 style: "percent",
                                 maximumFractionDigits: 0,

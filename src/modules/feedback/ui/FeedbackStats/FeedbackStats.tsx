@@ -22,6 +22,7 @@ import LinkButton from "@/shared/ui/LinkButton";
 
 import { useFeedbackStatsQuery } from "../../api/feedback.queries";
 import { DEFAULT_STATS_FILTER } from "../../model/filters";
+import { AVERAGE_FORMAT } from "../../model/format";
 import { FeedbackSegment, QuestionKind, StatsPeriod } from "../../model/keys";
 import type { FeedbackStatsFilter, FeedbackStatsQuestion } from "../../model/types";
 import CompareTable from "../CompareTable";
@@ -43,7 +44,20 @@ const FeedbackStats = ({ organization }: ModulePageProps) => {
 
   const summary = (question: FeedbackStatsQuestion) => {
     if (question.kind === QuestionKind.Text) {
-      return <Text c="dimmed">{t("stats.comments", { count: question.answered })}</Text>;
+      return (
+        <Stack gap="xs" align="flex-start">
+          <Text c="dimmed">{t("stats.comments", { count: question.answered })}</Text>
+          {question.answered > 0 && (
+            <LinkButton
+              href={`/dashboard/${organization.slug}/feedback/${FeedbackSegment.Responses}`}
+              variant="subtle"
+              size="compact-sm"
+            >
+              {t("stats.readComments")}
+            </LinkButton>
+          )}
+        </Stack>
+      );
     }
     const rows =
       question.kind === QuestionKind.Rating
@@ -66,7 +80,7 @@ const FeedbackStats = ({ organization }: ModulePageProps) => {
         {question.kind === QuestionKind.Rating && question.average !== null && (
           <Group gap="xs" align="baseline">
             <Text className={styles.stats__average}>
-              {format.number(question.average, { maximumFractionDigits: 2 })}
+              {format.number(question.average, AVERAGE_FORMAT)}
             </Text>
             <Text c="dimmed" size="sm">
               {t("stats.average")}

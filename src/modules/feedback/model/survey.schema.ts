@@ -9,6 +9,12 @@ export type SurveyValues = { answers: Record<string, SurveyAnswerValue> };
 
 export const emptySurveyAnswer: SurveyAnswerValue = { rating: 0, optionId: "", comment: "" };
 
+const answerField = {
+  [QuestionKind.Rating]: "rating",
+  [QuestionKind.Choice]: "optionId",
+  [QuestionKind.Text]: "comment",
+} as const satisfies Record<FeedbackSurveyQuestion["kind"], keyof SurveyAnswerValue>;
+
 const isAnswered = (kind: FeedbackSurveyQuestion["kind"], value: SurveyAnswerValue) =>
   kind === QuestionKind.Rating
     ? value.rating > 0
@@ -32,7 +38,12 @@ export const buildSurveySchema = (questions: FeedbackSurveyQuestion[]) =>
         questions.forEach((question) => {
           const value = answers[question.id] ?? emptySurveyAnswer;
           if (question.required && !isAnswered(question.kind, value)) {
-            ctx.addIssue({ code: "custom", path: [question.id], message: "required" });
+            // Ошибка на самом поле: React Hook Form снимает её, как только гость ответит.
+            ctx.addIssue({
+              code: "custom",
+              path: [question.id, answerField[question.kind]],
+              message: "required",
+            });
           }
         });
         if (!questions.some((q) => isAnswered(q.kind, answers[q.id] ?? emptySurveyAnswer))) {

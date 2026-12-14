@@ -150,6 +150,7 @@ export const feedbackApi = {
     check(error);
     if (!data) throw new FeedbackError("unknown");
     return {
+      group: filter.group,
       timezone: data.timezone,
       responses: data.responses,
       questions: data.questions.map((question) => ({

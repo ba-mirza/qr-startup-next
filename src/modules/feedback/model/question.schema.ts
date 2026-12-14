@@ -22,7 +22,8 @@ export const questionSchema = z
     ) {
       ctx.addIssue({ code: "custom", path: ["options"], message: "optionsCount" });
     }
-    const labels = value.options.map((option) => option.label.trim().toLowerCase());
+    // Пустые варианты уже подсвечены своей ошибкой — в повторы их не считаем.
+    const labels = value.options.map((option) => option.label.trim().toLowerCase()).filter(Boolean);
     if (new Set(labels).size !== labels.length) {
       ctx.addIssue({ code: "custom", path: ["options"], message: "optionsUnique" });
     }

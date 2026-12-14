@@ -42,7 +42,7 @@ const SurveyForm = ({ token, survey }: { token: string; survey: FeedbackSurvey }
   const {
     control,
     handleSubmit,
-    formState: { errors },
+    formState: { isSubmitted, isValid },
   } = useForm<SurveyValues>({
     resolver: zodResolver(buildSurveySchema(survey.questions)),
     defaultValues: {
@@ -66,11 +66,10 @@ const SurveyForm = ({ token, survey }: { token: string; survey: FeedbackSurvey }
     );
   }
 
-  const fieldError = (message?: string) => message && t(`errors.${message as FieldErrorKey}`);
-  const answerError = (id: string) => {
-    const error = errors.answers?.[id];
-    return fieldError(error?.message ?? error?.comment?.message);
-  };
+  // Ошибку поля читаем из fieldState его Controller, а не из formState.errors: RHF
+  // меняет errors на месте, и с React Compiler подсказка не исчезала после ответа.
+  const answerError = (message?: string) =>
+    message ? t(`errors.${message as FieldErrorKey}`) : undefined;
 
   return (
     <form
@@ -98,15 +97,22 @@ const SurveyForm = ({ token, survey }: { token: string; survey: FeedbackSurvey }
                 <Controller
                   control={control}
                   name={`answers.${question.id}.rating`}
-                  render={({ field }) => (
-                    <Group justify="center">
-                      <Rating
-                        size="xl"
-                        value={field.value}
-                        onChange={field.onChange}
-                        aria-labelledby={`q-${question.id}`}
-                      />
-                    </Group>
+                  render={({ field, fieldState }) => (
+                    <>
+                      <Group justify="center">
+                        <Rating
+                          size="xl"
+                          value={field.value}
+                          onChange={field.onChange}
+                          aria-labelledby={`q-${question.id}`}
+                        />
+                      </Group>
+                      {fieldState.error && (
+                        <Text size="sm" c="red" role="alert">
+                          {answerError(fieldState.error.message)}
+                        </Text>
+                      )}
+                    </>
                   )}
                 />
               )}
@@ -114,8 +120,9 @@ const SurveyForm = ({ token, survey }: { token: string; survey: FeedbackSurvey }
                 <Controller
                   control={control}
                   name={`answers.${question.id}.optionId`}
-                  render={({ field }) => (
+                  render={({ field, fieldState }) => (
                     <Radio.Group
+                      error={answerError(fieldState.error?.message)}
                       value={field.value || null}
                       onChange={field.onChange}
                       aria-labelledby={`q-${question.id}`}
@@ -125,6 +132,7 @@ const SurveyForm = ({ token, survey }: { token: string; survey: FeedbackSurvey }
                           <Radio.Card
                             key={option.id}
                             value={option.id}
+                            aria-label={option.label}
                             className={styles.survey__option}
                           >
                             <Group wrap="nowrap" gap="sm">
@@ -142,8 +150,9 @@ const SurveyForm = ({ token, survey }: { token: string; survey: FeedbackSurvey }
                 <Controller
                   control={control}
                   name={`answers.${question.id}.comment`}
-                  render={({ field }) => (
+                  render={({ field, fieldState }) => (
                     <Textarea
+                      error={answerError(fieldState.error?.message)}
                       value={field.value}
                       onChange={(event) => field.onChange(event.currentTarget.value)}
                       onBlur={field.onBlur}
@@ -156,11 +165,6 @@ const SurveyForm = ({ token, survey }: { token: string; survey: FeedbackSurvey }
                   )}
                 />
               )}
-              {answerError(question.id) && (
-                <Text size="sm" c="red" role="alert">
-                  {answerError(question.id)}
-                </Text>
-              )}
             </Stack>
           </Card>
         ))}
@@ -168,9 +172,9 @@ const SurveyForm = ({ token, survey }: { token: string; survey: FeedbackSurvey }
           {t("public.anonymous")}
         </Text>
         <Stack gap="xs" className={styles.survey__submit}>
-          {errors.answers && (
+          {isSubmitted && !isValid && (
             <Alert color="red">
-              {survey.questions.some((question) => errors.answers?.[question.id])
+              {survey.questions.some((question) => question.required)
                 ? t("errors.requiredMissing")
                 : t("errors.empty")}
             </Alert>
