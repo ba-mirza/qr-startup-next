@@ -5,7 +5,14 @@ import type { CategoryValues, ItemValues } from "../model/editor.schema";
 
 export class MenuError extends Error {
   constructor(
-    readonly key: "duplicate" | "related" | "access" | "unavailable" | "soon" | "unknown",
+    readonly key:
+      | "duplicate"
+      | "related"
+      | "access"
+      | "unavailable"
+      | "soon"
+      | "invalidImport"
+      | "unknown",
   ) {
     super(key);
   }
@@ -18,6 +25,7 @@ const check = (error: { code: string; message: string } | null) => {
   if (error.message === "qr_not_found" || error.message === "module_inactive")
     throw new MenuError("unavailable");
   if (error.message === "call_too_soon") throw new MenuError("soon");
+  if (error.message === "invalid_import") throw new MenuError("invalidImport");
   throw new MenuError("unknown");
 };
 export const errorKey = (error: Error | null) =>
