@@ -33,8 +33,17 @@ pnpm dev                     # http://localhost:3000
 | `NEXT_PUBLIC_SUPABASE_URL`             | Supabase → Project Settings → API            |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase → Project Settings → API (publishable / anon) |
 | `NEXT_PUBLIC_2GIS_KEY`                 | 2GIS Platform Manager → API Keys: MapGL JS API + Geocoder API. Без него не работает выбор места на карте |
+| `APP_URL`                              | Адрес приложения: возврат с оплаты и уведомления провайдера. Локально `http://localhost:3000` |
+| `BILLING_PROVIDER`                     | `mock` — тестовая оплата без денег, `freedom` — Freedom Pay. В проде только `freedom` |
+| `BILLING_WEBHOOK_SECRET`               | Случайная строка; та же — в Supabase Vault под именем `billing_webhook_secret` |
+| `FREEDOM_*`                            | Кабинет мерчанта Freedom Pay, см. `.env.example` |
 
 Ключ `secret` / `service_role` в проект **не добавляем**: всё работает через publishable-ключ и RLS.
+
+Оплата: переменные `APP_URL`, `BILLING_*` и `FREEDOM_*` — только на сервере. Без них раздел
+«Подписка» показывает «оплата не настроена», остальное работает. Уведомление об оплате
+приходит на `/api/billing/result`: сервер проверяет подпись провайдера и подтверждает счёт
+функцией `billing_apply_payment` с секретом из Vault.
 
 ### База данных
 
@@ -124,7 +133,7 @@ auth.users ─< org_members >─ organizations (tax_id + tax_id_type, slug, time
 | Меню         | QR-меню и вызов официанта                                    | в планах      |
 | Бонусы       | Касса по номеру телефона начисляет бонусы, списание по SMS-коду | последним  |
 
-Дальше по ядру: подписки и оплата через Freedom Pay.
+Дальше по ядру: автопродление подписок по расписанию.
 
 ## Работа в команде
 

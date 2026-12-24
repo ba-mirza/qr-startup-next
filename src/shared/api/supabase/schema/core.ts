@@ -5,6 +5,11 @@ export type CoreEnums = {
   member_role: "owner" | "cashier";
   org_module_status: "setup" | "active" | "expired";
   staff_secret_kind: "password" | "pin";
+  billing_plan_kind: "module" | "bundle";
+  billing_resource: "staff" | "qr";
+  billing_subscription_status: "pending" | "active" | "canceled";
+  billing_invoice_kind: "subscription" | "renewal" | "addon";
+  billing_invoice_status: "pending" | "paid" | "failed";
 };
 
 type OrganizationRow = {
@@ -51,7 +56,106 @@ export type StaffMeJson = {
   point: { id: string; name: string } | null;
 };
 
+// Лимит в счёте и во вводе владельца.
+export type BillingLimitJson = {
+  module: string;
+  resource: CoreEnums["billing_resource"];
+  quantity: number;
+};
+
+type BillingInvoiceRow = {
+  id: string;
+  organization_id: string;
+  subscription_id: string;
+  kind: CoreEnums["billing_invoice_kind"];
+  status: CoreEnums["billing_invoice_status"];
+  amount: number;
+  limits: BillingLimitJson[];
+  provider: string;
+  provider_payment_id: string | null;
+  card_pan: string | null;
+  period_start: string | null;
+  period_end: string | null;
+  paid_at: string | null;
+  created_at: string;
+};
+
+// Токен карты клиенту не выдаётся (права на колонки), поэтому его нет в Row.
+type BillingSubscriptionRow = {
+  id: string;
+  organization_id: string;
+  plan_key: string;
+  status: CoreEnums["billing_subscription_status"];
+  auto_renew: boolean;
+  current_period_start: string | null;
+  current_period_end: string | null;
+  card_pan: string | null;
+  canceled_at: string | null;
+  created_at: string;
+};
+
+type BillingCheckoutJson = { invoice_id: string | null; amount: number };
+
 export type CoreTables = {
+  billing_plans: {
+    Row: {
+      key: string;
+      kind: CoreEnums["billing_plan_kind"];
+      price: number;
+      period_months: number;
+      addon_percent: number;
+      is_active: boolean;
+      sort_order: number;
+      created_at: string;
+    };
+    Insert: never;
+    Update: never;
+    Relationships: [];
+  };
+  billing_plan_modules: {
+    Row: { plan_key: string; module: string; created_at: string };
+    Insert: never;
+    Update: never;
+    Relationships: [];
+  };
+  billing_plan_limits: {
+    Row: {
+      plan_key: string;
+      module: string;
+      resource: CoreEnums["billing_resource"];
+      included: number;
+      max_quantity: number;
+      created_at: string;
+    };
+    Insert: never;
+    Update: never;
+    Relationships: [];
+  };
+  billing_subscriptions: {
+    Row: BillingSubscriptionRow;
+    Insert: never;
+    Update: { auto_renew?: boolean };
+    Relationships: [];
+  };
+  billing_subscription_limits: {
+    Row: {
+      subscription_id: string;
+      module: string;
+      resource: CoreEnums["billing_resource"];
+      quantity: number;
+      renewal_quantity: number;
+      created_at: string;
+    };
+    Insert: never;
+    Update: never;
+    Relationships: [];
+  };
+  billing_invoices: {
+    Row: BillingInvoiceRow;
+    Insert: never;
+    Update: never;
+    Relationships: [];
+  };
   staff_accounts: {
     Row: StaffAccountRow;
     Insert: never;
@@ -231,6 +335,30 @@ export type CoreTables = {
 };
 
 export type CoreFunctions = {
+  billing_checkout: {
+    Args: {
+      p_organization_id: string;
+      p_plan_key: string;
+      p_limits: BillingLimitJson[];
+      p_provider: string;
+    };
+    Returns: BillingCheckoutJson;
+  };
+  billing_change_limits: {
+    Args: { p_subscription_id: string; p_limits: BillingLimitJson[]; p_provider: string };
+    Returns: BillingCheckoutJson;
+  };
+  billing_apply_payment: {
+    Args: {
+      p_secret: string;
+      p_invoice_id: string;
+      p_success: boolean;
+      p_provider_payment_id?: string | null;
+      p_card_pan?: string | null;
+      p_card_token?: string | null;
+    };
+    Returns: "paid" | "already_paid" | "failed";
+  };
   staff_create: {
     Args: {
       p_organization_id: string;

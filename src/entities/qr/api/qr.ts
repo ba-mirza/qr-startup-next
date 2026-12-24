@@ -21,13 +21,23 @@ const toQrCode = (row: Tables<"qr_codes">): QrCode[] =>
       ]
     : [];
 
-export type QrErrorKey = "forbidden" | "moduleInactive" | "notFound" | "unknown";
+export type QrErrorKey = "forbidden" | "moduleInactive" | "notFound" | "limitReached" | "unknown";
 
 export class QrError extends Error {
   constructor(readonly key: QrErrorKey) {
     super(key);
   }
 }
+
+// 42501 — нет прав; что это значит, зависит от операции.
+const toQrError = (error: { message: string; code?: string }, onDenied: QrErrorKey) =>
+  new QrError(
+    error.message === "limit_reached"
+      ? "limitReached"
+      : error.code === "42501"
+        ? onDenied
+        : "unknown",
+  );
 
 export const qrApi = {
   // null — QR недействителен, выключен, истёк или модуль не подключён.
@@ -57,7 +67,7 @@ export const qrApi = {
       purpose: input.purpose,
       label: input.label,
     });
-    if (error) throw new QrError(error.code === "42501" ? "forbidden" : "unknown");
+    if (error) throw toQrError(error, "forbidden");
   },
 
   // Старый QR выключается, новый с тем же назначением выпускается одной транзакцией.
@@ -67,11 +77,11 @@ export const qrApi = {
     // Обновить старый QR удалось, значит права владельца есть: 42501 — от вставки нового,
     // то есть модуль не подключён.
     if (error.message === "qr_not_found") throw new QrError("notFound");
-    throw new QrError(error.code === "42501" ? "moduleInactive" : "unknown");
+    throw toQrError(error, "moduleInactive");
   },
 
   setActive: async (client: Supabase, id: string, isActive: boolean): Promise<void> => {
     const { error } = await client.from("qr_codes").update({ is_active: isActive }).eq("id", id);
-    if (error) throw new QrError(error.code === "42501" ? "forbidden" : "unknown");
+    if (error) throw toQrError(error, "forbidden");
   },
 };

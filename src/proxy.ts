@@ -6,7 +6,7 @@ import { refreshSession } from "@/shared/api/supabase/proxy";
 
 const intlMiddleware = createIntlMiddleware(routing);
 
-const PROTECTED = ["/dashboard", "/onboarding"];
+const PROTECTED = ["/dashboard", "/onboarding", "/billing"];
 const AUTH_ONLY_FOR_GUESTS = ["/login", "/register"];
 
 const splitLocale = (pathname: string) => {
