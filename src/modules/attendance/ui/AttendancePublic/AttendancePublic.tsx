@@ -8,8 +8,8 @@ import AttendanceCapture from "../AttendanceCapture";
 import ScanErrorCard from "../ScanErrorCard";
 import ScanResultCard from "../ScanResultCard";
 
-// Страница скана QR точки: открытие уже и есть отметка. Если владелец включил селфи или
-// геолокацию, сервер вернёт requirements — их соберёт браузер (AttendanceCapture).
+// Страница скана QR точки: открытие уже и есть отметка. Если владелец включил проверку
+// геолокации, сервер вернёт requirements — координаты соберёт браузер (AttendanceCapture).
 const AttendancePublic = async ({ token }: ModulePublicPageProps) => {
   const result = await attendanceApi.scan(await createServerSupabase(), token);
 

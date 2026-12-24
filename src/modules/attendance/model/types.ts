@@ -16,8 +16,6 @@ export type AttendanceShift = {
 export type AttendanceJournalShift = AttendanceShift & {
   staffId: string;
   staffName: string;
-  // Путь в bucket attendance-selfies; ссылку на фото выдаёт Storage (signed URL).
-  checkInSelfiePath: string | null;
   checkInGeo: AttendanceGeo;
   checkOutGeo: AttendanceGeo;
 };
@@ -44,16 +42,12 @@ export type AttendanceScanSuccess = {
   geo: AttendanceGeo;
 };
 
-// Премиум включён, а данных нет: страница собирает их в браузере и сканирует повторно.
+// Проверка геолокации включена, а координат нет: страница запрашивает их и сканирует повторно.
 export type AttendanceScanRequirements = {
   ok: false;
   error: "requirements";
   action: "check_in" | "check_out";
-  selfie: boolean;
-  selfieConsent: boolean;
   location: boolean;
-  organizationId: string;
-  staffId: string;
 };
 
 export type AttendanceScanFailure = {
@@ -63,7 +57,6 @@ export type AttendanceScanFailure = {
     | "moduleInactive"
     | "notSignedIn"
     | "locationInvalid"
-    | "selfieInvalid"
     | "unknown";
   organizationSlug: string | null;
 };
@@ -72,7 +65,6 @@ export type AttendanceScanResult =
   AttendanceScanSuccess | AttendanceScanRequirements | AttendanceScanFailure;
 
 export type AttendanceScanInput = {
-  selfiePath: string | null;
   location: { lat: number; lng: number; accuracyM: number | null } | null;
 };
 
@@ -80,7 +72,6 @@ export type AttendanceSettings = {
   // "HH:MM"
   autoCloseTime: string;
   repeatScanMinutes: number;
-  selfieOnCheckIn: boolean;
   geoRequired: boolean;
   geoRadiusM: number;
 };

@@ -34,11 +34,7 @@ export type AttendanceScanJson =
       ok: false;
       error: "requirements";
       action: "check_in" | "check_out";
-      selfie: boolean;
-      selfie_consent: boolean;
       location: boolean;
-      organization_id: string;
-      staff_account_id: string;
     }
   | { ok: false; error: string; organization_slug?: string };
 
@@ -48,7 +44,6 @@ export type AttendanceTables = {
       organization_id: string;
       auto_close_time: string;
       repeat_scan_minutes: number;
-      selfie_on_check_in: boolean;
       geo_required: boolean;
       geo_radius_m: number;
       created_at: string;
@@ -57,14 +52,12 @@ export type AttendanceTables = {
       organization_id: string;
       auto_close_time?: string;
       repeat_scan_minutes?: number;
-      selfie_on_check_in?: boolean;
       geo_required?: boolean;
       geo_radius_m?: number;
     };
     Update: {
       auto_close_time?: string;
       repeat_scan_minutes?: number;
-      selfie_on_check_in?: boolean;
       geo_required?: boolean;
       geo_radius_m?: number;
     };
@@ -88,7 +81,6 @@ export type AttendanceTables = {
       check_out_at: string | null;
       check_out_point_id: string | null;
       auto_closed: boolean;
-      check_in_selfie_path: string | null;
       check_in_lat: number | null;
       check_in_lng: number | null;
       check_in_accuracy_m: number | null;
@@ -105,31 +97,18 @@ export type AttendanceTables = {
     Update: never;
     Relationships: [];
   };
-  attendance_selfie_consents: {
-    Row: {
-      staff_account_id: string;
-      organization_id: string;
-      consented_at: string;
-      created_at: string;
-    };
-    Insert: never;
-    Update: never;
-    Relationships: [];
-  };
 };
 
 export type AttendanceFunctions = {
   attendance_scan: {
     Args: {
       p_token: string;
-      p_selfie_path?: string | null;
       p_lat?: number | null;
       p_lng?: number | null;
       p_accuracy_m?: number | null;
     };
     Returns: AttendanceScanJson;
   };
-  attendance_give_selfie_consent: { Args: { p_organization_id: string }; Returns: undefined };
   attendance_journal: {
     Args: { p_organization_id: string; p_day?: string | null };
     Returns: {
@@ -139,8 +118,7 @@ export type AttendanceFunctions = {
       shifts: (AttendanceShiftJson & {
         staff_account_id: string;
         staff_name: string;
-        check_in_selfie_path: string | null;
-        check_in_geo_status: GeoStatus | null;
+          check_in_geo_status: GeoStatus | null;
         check_in_distance_m: number | null;
         check_out_geo_status: GeoStatus | null;
         check_out_distance_m: number | null;

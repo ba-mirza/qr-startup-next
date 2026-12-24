@@ -3,16 +3,12 @@
 import {
   ActionIcon,
   Alert,
-  Avatar,
   Badge,
   Button,
   Card,
   Group,
-  Image,
   Loader,
-  Modal,
   Stack,
-  UnstyledButton,
   Text,
   Tooltip,
 } from "@mantine/core";
@@ -22,7 +18,7 @@ import { useState } from "react";
 
 import type { ModulePageProps } from "@/shared/lib/module-contract";
 
-import { useAttendanceJournalQuery, useSelfieUrlsQuery } from "../../api/attendance.queries";
+import { useAttendanceJournalQuery } from "../../api/attendance.queries";
 import { formatDuration, formatTime, shiftDay } from "../../model/format";
 import type { AttendanceGeo, AttendanceJournalShift } from "../../model/types";
 import styles from "./AttendanceHome.module.sass";
@@ -34,11 +30,6 @@ const AttendanceHome = ({ organization }: ModulePageProps) => {
   const format = useFormatter();
   const [day, setDay] = useState<string | null>(null);
   const { data, isPending, isError, isFetching } = useAttendanceJournalQuery(organization.id, day);
-  const selfiePaths = (data?.shifts ?? []).flatMap((shift) =>
-    shift.checkInSelfiePath ? [shift.checkInSelfiePath] : [],
-  );
-  const { data: selfieUrls = {} } = useSelfieUrlsQuery(selfiePaths);
-  const [opened, setOpened] = useState<AttendanceJournalShift | null>(null);
 
   if (isPending) return <Loader />;
   if (isError) return <Alert color="red">{t("error")}</Alert>;
@@ -137,11 +128,6 @@ const AttendanceHome = ({ organization }: ModulePageProps) => {
           {shifts.map((shift) => (
             <Card key={shift.id} withBorder radius="md" padding="md">
               <Group justify="space-between" wrap="nowrap" gap="sm" align="flex-start">
-                {shift.checkInSelfiePath && (
-                  <UnstyledButton aria-label={t("selfie")} onClick={() => setOpened(shift)}>
-                    <Avatar src={selfieUrls[shift.checkInSelfiePath]} size={48} radius="md" />
-                  </UnstyledButton>
-                )}
                 <Stack gap={2} miw={0} className={styles.journal__info}>
                   <Text fw={600} truncate>
                     {shift.staffName}
@@ -194,16 +180,6 @@ const AttendanceHome = ({ organization }: ModulePageProps) => {
         </Stack>
       )}
 
-      <Modal
-        opened={opened !== null}
-        onClose={() => setOpened(null)}
-        centered
-        title={opened && t("selfieTitle", { name: opened.staffName, time: time(opened.checkInAt) })}
-      >
-        {opened?.checkInSelfiePath && (
-          <Image src={selfieUrls[opened.checkInSelfiePath]} alt="" radius="md" />
-        )}
-      </Modal>
     </Stack>
   );
 };
