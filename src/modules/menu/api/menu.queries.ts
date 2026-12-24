@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getSupabase } from "@/shared/api/supabase";
 import { queryCacheConfig } from "@/shared/config/query-cache";
 import { menuApi, type EditorAction } from "./menu";
+import type { ImportRow } from "../model/import-menu";
 import { menuKeys } from "./menu.keys";
 
 export const useCatalog = (org: string) =>
@@ -12,15 +13,27 @@ export const useCatalog = (org: string) =>
     queryFn: () => menuApi.catalog(getSupabase(), org),
     ...queryCacheConfig.dashboard,
   });
-export const useEdit = (org: string) => {
+
+const useRefreshCatalog = (org: string) => {
   const cache = useQueryClient();
+  return () =>
+    Promise.all([
+      cache.invalidateQueries({ queryKey: menuKeys.catalog(org) }),
+      cache.invalidateQueries({ queryKey: menuKeys.public() }),
+    ]);
+};
+export const useEdit = (org: string) => {
+  const onSuccess = useRefreshCatalog(org);
   return useMutation({
     mutationFn: (action: EditorAction) => menuApi.edit(getSupabase(), org, action),
-    onSuccess: () =>
-      Promise.all([
-        cache.invalidateQueries({ queryKey: menuKeys.catalog(org) }),
-        cache.invalidateQueries({ queryKey: menuKeys.public() }),
-      ]),
+    onSuccess,
+  });
+};
+export const useMenuImport = (org: string) => {
+  const onSuccess = useRefreshCatalog(org);
+  return useMutation({
+    mutationFn: (rows: ImportRow[]) => menuApi.importItems(getSupabase(), org, rows),
+    onSuccess,
   });
 };
 export const useCalls = (org: string) => {

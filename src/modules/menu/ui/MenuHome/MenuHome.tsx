@@ -22,6 +22,7 @@ import type { ModulePageProps } from "@/shared/lib/module-contract";
 import { errorKey, type MenuCategory, type MenuItem } from "../../api/menu";
 import { useCatalog, useEdit } from "../../api/menu.queries";
 import CategoryForm from "../CategoryForm";
+import MenuImport from "../MenuImport";
 import ItemForm from "../ItemForm";
 import styles from "./MenuHome.module.sass";
 
@@ -95,6 +96,7 @@ const MenuHome = ({ organization }: ModulePageProps) => {
   return (
     <Stack className={styles.editor}>
       <Group justify="flex-end">
+        <MenuImport org={org} />
         <LinkButton
           href={`/dashboard/${organization.slug}/points`}
           variant="light"
